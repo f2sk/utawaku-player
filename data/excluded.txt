@@ -1,0 +1,47 @@
+# 曲データに入れないと決めた動画の一覧。1行1動画、# 以降は注釈。
+# Holodex に曲の登録があっても、ここにある動画は新しい歌枠の候補として知らせない（tools/check_new_streams.py）。
+
+# ---- MV・歌ってみた・音源（歌枠でない） ----
+45ZfAdZuaok  # 2023/09/09 「名前のない怪物」 - 音乃瀬奏(cover)
+BWexRFqs3Wg  # 2023/11/15 「DAYBREAK FRONTLINE」 - 音乃瀬奏(cover)
+FnRwOG06UtI  # 2023/12/29 瞬間ハートビート (音乃瀬奏 SOLO ver.)
+oxZeLM9rx7s  # 2024/01/10 「My Dearest」 - 音乃瀬奏(cover)
+VT1on_WaMzw  # 2024/04/20 「奏 / スキマスイッチ」 - 音乃瀬奏(cover)
+vFDysagoQw0  # 2024/06/12 「Bling-Bang-Bang-Born」 - 音乃瀬奏(cover)
+efF_c9D-R-A  # 2024/08/06 「青のすみか」 - 音乃瀬奏(cover)
+FnAk_ZGfvdw  # 2024/08/24 「青と夏」 - 音乃瀬奏(cover)
+YA7QcvdHk70  # 2024/08/31 「快晴」 - 音乃瀬奏(cover)
+OHQ-npgd2Ok  # 2024/09/24 「セプテンバーさん」 - 音乃瀬奏(cover)
+VFvdcfTtBR0  # 2024/10/01 【#ReGLOSS3DLIVE】Departures~あなたにおくるアイの歌~(cover)【音乃瀬奏ソロパート】
+bYZOxUX_iso  # 2024/12/26 「Beyond the way」 - 音乃瀬奏&Mori Calliope(cover)
+KTl8eqjFOyk  # 2025/04/21 GREATEST(Instrumental)
+ModFMNgQldA  # 2025/04/21 GREATEST
+fEqUb8e66R4  # 2025/04/25 【 #⁠音乃瀬奏生誕祭2025 】ローリンガール(cover)【音乃瀬奏】
+H5ciKLfRfYQ  # 2025/05/04 【 #⁠音乃瀬奏生誕祭2025 】BANG!!!(cover)【音乃瀬奏】
+kgCmpVtEx54  # 2025/05/05 【 #⁠音乃瀬奏生誕祭2025 】奏(弾き語りcover)【音乃瀬奏】
+_ms0s1x5fa8  # 2025/05/06 【 #⁠音乃瀬奏生誕祭2025 】群青讃歌(cover)【 ReGLOSS 】
+lpa-OXAukNg  # 2025/05/23 「怪獣の花唄」 - 音乃瀬奏(cover)
+PHGOpLwYGtE  # 2025/08/04 ぐれいてすと
+pTwFsTxsf4w  # 2025/08/09 「パンダヒーロー」 - 音乃瀬奏&星街すいせい&常闇トワ&角巻わため(cover)
+CJu--agTZ6Q  # 2025/08/31 「サマータイムレコード」 - 音乃瀬奏(cover)
+eMG7_WLMLtI  # 2026/02/18 「IRIS OUT」 - 音乃瀬奏(cover)
+JiuTyDdtedo  # 2026/04/08 「アイネクライネ」 - 音乃瀬奏(Acoustic Arrange cover)
+r_RZPiXYIlk  # 2026/04/16 「空奏列車」 - 音乃瀬奏&町田ちま(cover)
+_xwOiIMM2a4  # 2026/04/20 音乃瀬奏 - You&合図 (Official MV)
+_08nPolk3cs  # 2026/04/21 You & 合図 (Instrumental)
+ZmCRFGcON-I  # 2026/04/21 You & 合図
+PeitgWu6Yj8  # 2026/09/09 音乃瀬奏 - GREATEST (Official MV)
+o4SH9mJRIwU  # 2026/09/19 「Surges」 - 音乃瀬奏(cover)
+LjuKylF4udw  # 2026/10/12 音乃瀬奏 - アイシカケ (Official MV)
+5L4DDPQCPg0  # 2026/10/13 アイシカケ
+WRC4rUL5ghw  # 2026/10/13 アイシカケ (Instrumental)
+
+# ---- 歌枠でない配信（雑談・コラボ・ゲーム中に数曲など） ----
+SUGank6aJ3g  # 2024/03/26 【縦型雑談】【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+ez2eEOWtex4  # 2024/04/01 【オフコラボ】私たち、入れ替わってる?!?!?むにゃむにゃ #かなはじ 【音乃瀬奏・轟はじめ】#hololiveDEV_IS #ReGLOSS
+TiRKarm1b5E  # 2024/06/02 【Minecraft】今回こそは!本当にちょべりばを立てる準備!ゆる作業~!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+wX1Lb1Z1H58  # 2024/12/30 【 忘年会 】忘年会が分からない人による忘年会【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+E-3XledH4lU  # 2026/04/19 【LIVE前雑談】明日が誕生日!!!おまえらの熱気を浴びたい【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+
+# ---- 特別回 ----
+woCEixptAPY  # 2024/03/26 【耐久歌枠】瞬間ハートビートを100回歌う歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts

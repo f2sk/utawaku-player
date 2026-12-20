@@ -1,0 +1,26 @@
+{
+ "_説明": "YouTube Music で再生できない配信（YouTube 本体では再生できる）。アプリはこの配信の曲だけ YouTube アプリで流す。アプリの試験コマンド cmd=survey で全配信を YTM で開いて調べた結果（2026-12-20、2回とも同一。追加した歌枠4本も同日に2回調べて同一）。YTM 側の扱いが変われば調べ直す。",
+ "videoIds": {
+  "eytPidhJ6cI": "2023/09/09 【初配信】 あぁ~!奏の音ォ〜!!  #hololiveDEV_IS #ReGLOSS",
+  "HIIR1KROS9w": "2023/10/04 【歌枠 / Singing】ボカロ縛りの歌枠【音乃瀬奏】",
+  "h-B3Qz1dL3g": "2023/12/14 【縦型 / 歌枠】るんるんうたわく【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts",
+  "DNeSpgRTzbU": "2024/01/31 【歌枠】アニソン縛り🌼【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "8BsIBeZZEhY": "2024/02/25 【縦型歌枠】バラードのリクエストを求めている【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts",
+  "7yJEHdZ2qJk": "2024/02/28 【縦型歌枠】病み上がりの歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts",
+  "OJM1IyrwAbk": "2024/03/09 【ハフバ記念歌枠】歌いながらハフアニバーサリーを祝う!🎉🎉【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "ZDG_F2w1z8w": "2024/03/13 【縦型歌枠】歌を歌っていく【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts",
+  "YrwsxnW-aow": "2024/03/20 【縦型歌枠】リクエストを求めている【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts",
+  "Ec8OAZot2-w": "2024/04/03 【縦型歌枠】今日は勇気を出してちょっとホロ曲を歌ってみる【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts",
+  "0O36pmT9TBw": "2024/05/05 【 #ReGLOSS歌枠リレー 】最後まで楽しんでいこう!歌います!✨【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "IiVnwOy_CP0": "2024/05/08 【縦型歌枠】ちょっぴりとおしゃれな曲を歌いたい気持ち【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "nNjpdHfB70Y": "2024/05/29 【ホロ曲縛り / 縦型歌枠】ホロ曲を歌っていく【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts",
+  "CTlYjh1Gy6k": "2024/06/12 【歌枠】このあと歌ってみたがあがる歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "7yd-jMk7lIs": "2024/11/15 【縦型 / 歌枠】5曲ホロ曲を歌って去る歌枠!腹から声出せ!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "eUkFxmnIIOA": "2025/07/21 【 縦型歌枠 】ノープランすぎる歌枠をやりたいと思います【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "z1bLSEcoo7E": "2025/08/09 【 縦型歌枠 】ゆったりしゃべったり歌ったりします【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "Wreee0go3s4": "2025/08/17 【 縦型歌枠 】楽しく歌いたいなって思っています【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "VUtZTWnGiKY": "2025/11/22 【 縦型歌枠 】お歌を歌っていくんだ?!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "KgEDxIOyQ78": "2025/12/04 【 縦型歌枠 】とりあえず歌を歌いたいなと思っている【音乃瀬奏】#hololiveDEV_IS #ReGLOSS",
+  "gX9AoYgK46A": "2026/10/19 【 #歌うまスンギ歌枠リレー   】【音乃瀬奏】#ReGLOSS"
+ }
+}

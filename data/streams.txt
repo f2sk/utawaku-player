@@ -1,0 +1,91 @@
+# 曲データ（songs.json）に入れる配信の一覧。1行1配信、# 以降は注釈（日付・題名は目安で、正は Holodex）。
+# 奏のチャンネルの歌枠のみ。メンバー限定・歌枠以外（雑談中に数曲など）・特別回（瞬間ハートビート100回）は入れない。
+# 新しい歌枠は、更新処理が Issue で知らせる候補を確かめてからここへ足す。
+eytPidhJ6cI  # 2023/09/09 【初配信】 あぁ~!奏の音ォ〜!!  #hololiveDEV_IS #ReGLOSS
+U-Cs4R1yM3g  # 2023/09/12 【歌枠 / Singing】たのしく!【音乃瀬奏】
+OSnR4RVn99c  # 2023/09/17 【歌枠 / Singing】歌います!!!ReGLOSS歌枠リレー【音乃瀬奏】
+NIYGzltMSdw  # 2023/09/20 【歌枠 / Singing】おしとやかな歌枠【音乃瀬奏】
+gZIS-GATJFw  # 2023/09/28 【収益化/歌枠】おまえらありがとうございます🙇‍♀️😢【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+HIIR1KROS9w  # 2023/10/04 【歌枠 / Singing】ボカロ縛りの歌枠【音乃瀬奏】
+r23hvAEALr4  # 2023/10/11 【歌枠 / Singing】たのしく歌います!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+XT6ITvtd3TA  # 2023/10/18 【歌枠 / Singing】しっとり、歌います【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+4vNBqHltAXs  # 2023/10/25 【歌枠 / Singing】夜に聞きたい歌【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+R7WkWL1zk2g  # 2023/10/29 【歌枠 / Singing】ボカロ縛り ReGLOSS歌枠リレー【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+HFY3mVm9fPg  # 2023/11/01 【歌枠 / Singing】11月になったね【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+E5_kcFeb4w8  # 2023/11/08 【歌枠 / Singing】収録用マイクで歌います【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+vAY6SsOvceU  # 2023/11/15 【歌枠 / Singing】告知アリの歌枠♪【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+yPhXfmeiqas  # 2023/11/22 【歌枠 / Singing】アカペラ有り!歌います!!るん!🎵【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+MfIv_g9PYSw  # 2023/11/29 【歌枠 / Singing】メンバーシップ解禁記念歌枠!!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+gg4-SvzmMBg  # 2023/12/05 【歌枠 / Singing】リレー、トップバッターでーす!✨ るんるん ReGLOSS歌枠リレー【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+h-B3Qz1dL3g  # 2023/12/14 【縦型 / 歌枠】るんるんうたわく【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+8GDyZ9EPPMs  # 2023/12/20 【縦型/歌枠】ボカロ!!!!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+RO5OaSqjGOc  # 2023/12/25 【 #ホロクリスマス歌枠リレー 】めりめり~!!🎄 奏のターン!!✨✨【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+d7iaRrAImto  # 2024/01/02 【歌枠 / Singing】2023年に流行った曲を歌う歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+uzE5rmdBkK0  # 2024/01/10 【歌枠】歌ってみた公開までドキドキ歌枠!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+Y7GEnWttyoo  # 2024/01/17 【歌枠】うたう♪【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+yi18oU52mgk  # 2024/01/24 【歌枠】おまえらのリクエストにこたえていく歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+DNeSpgRTzbU  # 2024/01/31 【歌枠】アニソン縛り🌼【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+WQxK0NEam2E  # 2024/02/07 【歌枠】うたうたう♪【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+l8Qp7LVPY0Y  # 2024/02/14 【歌枠】うそだろ、、、30万人耐久、、、返せ、、、【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+14p3fI3IiRU  # 2024/02/21 【歌枠】春っぽい曲を歌いたい【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+8BsIBeZZEhY  # 2024/02/25 【縦型歌枠】バラードのリクエストを求めている【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+7yJEHdZ2qJk  # 2024/02/28 【縦型歌枠】病み上がりの歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+OJM1IyrwAbk  # 2024/03/09 【ハフバ記念歌枠】歌いながらハフアニバーサリーを祝う!🎉🎉【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+ZDG_F2w1z8w  # 2024/03/13 【縦型歌枠】歌を歌っていく【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+YrwsxnW-aow  # 2024/03/20 【縦型歌枠】リクエストを求めている【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+Ec8OAZot2-w  # 2024/04/03 【縦型歌枠】今日は勇気を出してちょっとホロ曲を歌ってみる【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+4G_l6xvI6vo  # 2024/04/17 【縦型歌枠】ボカロ曲を歌う歌枠。ちょこちょこ流行りの曲【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+0O36pmT9TBw  # 2024/05/05 【 #ReGLOSS歌枠リレー 】最後まで楽しんでいこう!歌います!✨【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+IiVnwOy_CP0  # 2024/05/08 【縦型歌枠】ちょっぴりとおしゃれな曲を歌いたい気持ち【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+nNjpdHfB70Y  # 2024/05/29 【ホロ曲縛り / 縦型歌枠】ホロ曲を歌っていく【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+igOa9fUQxcg  # 2024/06/07 【40万人耐久歌枠】40万人目指して歌うぞ~!縦型です!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+CTlYjh1Gy6k  # 2024/06/12 【歌枠】このあと歌ってみたがあがる歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+IuoVrIn4OcM  # 2024/07/07 【 #ReGLOSS歌枠リレー 】七夕記念、リクエスト曲を歌います!リレー最後まで盛り上がって行こ~!🎵【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+fzojx27z2Go  # 2024/08/27 【 #ReGLOSS歌枠リレー 】課題曲を歌っていくよ🔥【音乃瀬奏】#hololiveDEV_IS #ReGLOSS #shorts
+FVWcmKURIWQ  # 2024/09/08 【 1周年カウントダウン 】明日で1周年!いっぱいお祝いしたい🎵【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+BILMZyLkaKA  # 2024/10/07 【歌枠】50万人耐久!!歌います!!縦型です!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+6MrRFAKM814  # 2024/11/13 【縦型 / 歌枠】張り切って歌いましょう【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+7yd-jMk7lIs  # 2024/11/15 【縦型 / 歌枠】5曲ホロ曲を歌って去る歌枠!腹から声出せ!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+3Utxr_XKd4c  # 2024/12/25 【 #ホロクリスマス歌枠リレー 】クリスマスに全力で失恋ソングを歌います^_^【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+oc2y-TNCA-g  # 2025/01/05 【 歌枠 】椎名林檎&東京事変縛りの歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+sjJUx-I2Rro  # 2025/01/16 【 歌枠 / 縦型 】収録帰りのゆるゆる衝動的歌枠~【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+T4tyP1lqd_E  # 2025/01/27 【 歌枠 / 縦型 】60万人目指して歌うよー!!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+9wtCB53TKo4  # 2025/02/21 【 歌枠 / 縦型 】【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+m0gb_Xt8AsE  # 2025/04/07 【 歌枠 / 縦型 】ボイトレ帰りの歌枠!🎵【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+iLbRY5jwGoE  # 2025/04/13 【 重大告知 】歌います!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+Qw3m2ysjEkA  # 2025/04/17 【 歌枠 】ノープラン歌枠だｧ^_^【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+mt8AyISL9Ig  # 2025/04/20 【 3D LIVE 】The First Note【 #⁠音乃瀬奏生誕祭2025 】#hololiveDEV_IS #ReGLOSS
+_Q3feRXFUbI  # 2025/05/30 【 歌枠 】自己満【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+gT1ARDYPxPs  # 2025/06/07 【 歌枠 】70万人を目指しましょうの歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+vXA6u6L_quw  # 2025/07/20 【 #ドラマソング歌枠リレー 】たのしく歌います🎵【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+eUkFxmnIIOA  # 2025/07/21 【 縦型歌枠 】ノープランすぎる歌枠をやりたいと思います【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+k0CMRZ5cYO4  # 2025/07/25 【 #ホロナツ歌枠リレー 】ジャパンの夏アツすぎるよぉ~【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+pfgyOvyp600  # 2025/07/30 【 縦型歌枠 】ゆるゆる~と歌います【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+FuXiow-eVF8  # 2025/08/04 【 歌枠 】アニソン多め~このあと上がる動画を待つ歌枠ｿﾜｿﾜ【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+6TQEyFUOX1Y  # 2025/08/05 【 縦型歌枠 】ゲリラをやりたがっている【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+z1bLSEcoo7E  # 2025/08/09 【 縦型歌枠 】ゆったりしゃべったり歌ったりします【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+Wreee0go3s4  # 2025/08/17 【 縦型歌枠 】楽しく歌いたいなって思っています【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+BJCv-gDPdzQ  # 2025/08/28 【 縦型歌枠 】ノープランだぁ;;【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+CCjz0q-Rbwk  # 2025/10/06 【 縦型歌枠 】レッスン帰りで超眠い歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+nHu9HRo-wXM  # 2025/11/06 【 縦型歌枠 】リクエスト募集中!深夜のノリノリゲリラ歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+VUtZTWnGiKY  # 2025/11/22 【 縦型歌枠 】お歌を歌っていくんだ?!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+KgEDxIOyQ78  # 2025/12/04 【 縦型歌枠 】とりあえず歌を歌いたいなと思っている【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+GoNEvx4LU7U  # 2025/12/24 【 #ホロクリスマス歌枠リレー 】【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+bTNx6xRYLrQ  # 2025/12/29 【 縦型歌枠 】【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+_8u-fp3L7K0  # 2026/01/02 【 お披露目 / 歌 】ついにきた...!! お正月衣装ー!!✨ #DEV_IS正月リレー【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+KURAzY1Z7eM  # 2026/01/22 【 縦型歌枠 】うたうよん【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+zi60qBQOoxQ  # 2026/01/31 【 縦型歌枠 】777,777人目指して歌おうかなって【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+qF7kD6MbBdk  # 2026/02/11 【 縦型歌枠 】お昼ののんびり歌枠🎵【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+fO2ejfMaS4Q  # 2026/03/04 【 縦型歌枠 】REC帰りののんびり歌枠【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+zZ2Ce3eDamU  # 2026/04/20 【 3D LIVE  】IN PROGRESS【 #音乃瀬奏生誕祭2026 】#hololiveDEV_IS #ReGLOSS
+cM9H5jKzU1g  # 2026/05/02 【 耐久歌枠 】GW企画!80万人いけるかな?!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+a8GYotCWqxs  # 2026/05/21 【 歌枠 】久しぶりの横長歌枠!!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+4flP14V9uRI  # 2026/06/29 【 縦型歌枠 】今日はセンチメンタルな気分・・・【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+8JNJ8GYgTQk  # 2026/08/07 【 縦型歌枠 】呼吸!!!【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+eOeMvjGGYoc  # 2026/08/27 【 歌枠 】久しぶりの横型うた【音乃瀬奏】#hololiveDEV_IS #ReGLOSS
+qUaYRV2kupA  # 2026/09/18 【 歌枠 】奇襲!何歌おうかな~【音乃瀬奏】#ReGLOSS
+UCLliJRLf7U  # 2026/09/23 【 歌枠 】どうやらシルバーウィーク最後の日だって?【音乃瀬奏】#ReGLOSS
+irjNowlxPMc  # 2026/10/06 【 歌枠 】rakuを使ってゆるく歌ってみる【音乃瀬奏】#ReGLOSS
+QvUi6KG4FRI  # 2026/10/12 【 #音乃瀬奏AcousticLive 】重大告知アリ!セルフ3D×ピアノ生演奏ライブ!【音乃瀬奏】#ReGLOSS
+gX9AoYgK46A  # 2026/10/19 【 #歌うまスンギ歌枠リレー   】【音乃瀬奏】#ReGLOSS
+YUnpx-WpTGA  # 2026/10/29 【 歌枠 】ゆるくゆるく【音乃瀬奏】#ReGLOSS

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic UI','Meiryo',sans-serif">
+  <!-- システム構成図: 歌枠プレイヤー（上段）→ インターフェース（中段）→ 制御・利用するシステム（下段）。
+       3段とも同じ幅。列は「曲送り／MediaController／YTM・YouTube」と「曲データ／HTTPS／画像サーバー・公開リポジトリ」でそろえる。
+       右下は曲データの更新（Holodex → GitHub Actions → 公開リポジトリ） -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <!-- ダークモードでも読めるよう背景を白で塗る -->
+  <rect width="1040" height="600" fill="#fff"/>
+
+  <!-- 上段: 歌枠プレイヤー -->
+  <rect x="20" y="20" width="760" height="110" rx="10" fill="#fde7ef" stroke="#c2185b" stroke-width="2"/>
+  <text x="34" y="42" font-size="15" font-weight="bold" fill="#c2185b">歌枠プレイヤー</text>
+  <rect x="40" y="54" width="450" height="58" rx="6" fill="#fff" stroke="#c2185b"/>
+  <text x="265" y="89" text-anchor="middle" font-size="16" fill="#222">再生位置の監視・曲送り</text>
+  <rect x="510" y="54" width="250" height="58" rx="6" fill="#fff" stroke="#c2185b"/>
+  <text x="635" y="89" text-anchor="middle" font-size="15" fill="#222">曲データ・キュー・プレイリスト</text>
+
+  <!-- 中段: インターフェース -->
+  <rect x="20" y="236" width="760" height="110" rx="10" fill="#eef3fb" stroke="#3f6fb5" stroke-width="2"/>
+  <text x="34" y="258" font-size="15" font-weight="bold" fill="#3f6fb5">インターフェース（Android 標準）</text>
+  <rect x="40" y="270" width="450" height="58" rx="6" fill="#fff" stroke="#3f6fb5"/>
+  <text x="265" y="294" text-anchor="middle" font-size="16" fill="#222">MediaController</text>
+  <text x="265" y="316" text-anchor="middle" font-size="13" fill="#555">通知へのアクセス権限で取得</text>
+  <rect x="510" y="270" width="250" height="58" rx="6" fill="#fff" stroke="#3f6fb5"/>
+  <text x="635" y="294" text-anchor="middle" font-size="16" fill="#222">HTTPS</text>
+  <text x="635" y="316" text-anchor="middle" font-size="13" fill="#555">画像・曲データの取得</text>
+
+  <!-- 下段: 制御・利用するシステム -->
+  <rect x="20" y="452" width="760" height="118" rx="10" fill="#eef7ee" stroke="#3a8a3a" stroke-width="2"/>
+  <text x="34" y="474" font-size="15" font-weight="bold" fill="#3a8a3a">制御・利用するシステム</text>
+  <rect x="40" y="486" width="215" height="66" rx="6" fill="#fff" stroke="#3a8a3a"/>
+  <text x="147" y="514" text-anchor="middle" font-size="16" fill="#222">YouTube Music アプリ</text>
+  <text x="147" y="537" text-anchor="middle" font-size="13" fill="#555">67配信</text>
+  <rect x="275" y="486" width="215" height="66" rx="6" fill="#fff" stroke="#3a8a3a"/>
+  <text x="382" y="514" text-anchor="middle" font-size="16" fill="#222">YouTube アプリ</text>
+  <text x="382" y="537" text-anchor="middle" font-size="13" fill="#555">YTM で再生できない21配信</text>
+  <rect x="510" y="486" width="120" height="66" rx="6" fill="#fff" stroke="#3a8a3a"/>
+  <text x="570" y="507" text-anchor="middle" font-size="15" fill="#222">画像サーバー</text>
+  <text x="570" y="526" text-anchor="middle" font-size="11" fill="#555">i.ytimg.com</text>
+  <text x="570" y="543" text-anchor="middle" font-size="11" fill="#555">mzstatic.com</text>
+  <rect x="640" y="486" width="120" height="66" rx="6" fill="#fff" stroke="#3a8a3a"/>
+  <text x="700" y="512" text-anchor="middle" font-size="15" fill="#222">公開リポジトリ</text>
+  <text x="700" y="535" text-anchor="middle" font-size="12" fill="#555">songs.json</text>
+
+  <!-- 曲送り ⇔ MediaController（段の見出しに重ならない位置） -->
+  <line x1="290" y1="112" x2="290" y2="268" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="282" y="176" text-anchor="end" font-size="13" fill="#222">配信を開く・曲の頭へ</text>
+  <text x="282" y="196" text-anchor="end" font-size="13" fill="#222">一時停止・再生</text>
+  <line x1="350" y1="268" x2="350" y2="114" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="362" y="186" font-size="13" fill="#222">再生位置・状態</text>
+
+  <!-- 曲データ ⇔ HTTPS -->
+  <line x1="610" y1="112" x2="610" y2="268" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="602" y="186" text-anchor="end" font-size="13" fill="#222">画像・曲データの要求</text>
+  <line x1="660" y1="268" x2="660" y2="114" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="672" y="186" font-size="13" fill="#222">画像・曲データ</text>
+
+  <!-- MediaController ⇔ 各アプリ（段の見出しに重ならない位置） -->
+  <line x1="215" y1="328" x2="215" y2="484" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="207" y="404" text-anchor="end" font-size="12" fill="#222">操作</text>
+  <line x1="243" y1="484" x2="243" y2="330" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="251" y="404" font-size="12" fill="#222">位置・状態</text>
+  <line x1="390" y1="328" x2="390" y2="484" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="382" y="404" text-anchor="end" font-size="12" fill="#222">操作</text>
+  <line x1="418" y1="484" x2="418" y2="330" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="426" y="404" font-size="12" fill="#222">位置・状態</text>
+
+  <!-- HTTPS ⇔ 画像サーバー・公開リポジトリ -->
+  <line x1="555" y1="328" x2="555" y2="484" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="547" y="404" text-anchor="end" font-size="12" fill="#222">取得</text>
+  <line x1="585" y1="484" x2="585" y2="330" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="593" y="404" font-size="12" fill="#222">画像</text>
+  <line x1="685" y1="328" x2="685" y2="484" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="677" y="398" text-anchor="end" font-size="12" fill="#222">更新の</text>
+  <text x="677" y="413" text-anchor="end" font-size="12" fill="#222">確認</text>
+  <line x1="715" y1="484" x2="715" y2="330" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="721" y="404" font-size="11" fill="#222">songs.json</text>
+
+  <!-- 右: 曲データの更新（クラウド） -->
+  <rect x="800" y="350" width="220" height="220" rx="10" fill="#f3f3f3" stroke="#777" stroke-width="2"/>
+  <text x="814" y="372" font-size="15" font-weight="bold" fill="#555">曲データの更新</text>
+  <text x="814" y="390" font-size="12" fill="#777">（クラウド・1日1回）</text>
+  <rect x="830" y="402" width="175" height="34" rx="6" fill="#fff" stroke="#777"/>
+  <text x="917" y="425" text-anchor="middle" font-size="15" fill="#222">Holodex API</text>
+  <line x1="917" y1="436" x2="917" y2="490" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="925" y="468" font-size="12" fill="#222">歌区間</text>
+  <rect x="830" y="492" width="175" height="50" rx="6" fill="#fff" stroke="#777"/>
+  <text x="917" y="513" text-anchor="middle" font-size="15" fill="#222">GitHub Actions</text>
+  <text x="917" y="531" text-anchor="middle" font-size="12" fill="#555">songs.json を作る</text>
+  <line x1="830" y1="519" x2="762" y2="519" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="795" y="510" text-anchor="middle" font-size="11" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">コミット</text>
+
+  <!-- 凡例 -->
+  <line x1="560" y1="586" x2="590" y2="586" stroke="#444" stroke-width="2"/>
+  <text x="596" y="590" font-size="11" fill="#666">送る操作</text>
+  <line x1="660" y1="586" x2="690" y2="586" stroke="#444" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="696" y="590" font-size="11" fill="#666">戻る情報</text>
+</svg>

@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.venv/
+.kotlin/
+# 旧コードの退避（履歴は git で持つ）
+poc-backup/
+backup-v1/
+*.apk
+__pycache__/
+
+# 録画素材（リポジトリに入れない）
+media/

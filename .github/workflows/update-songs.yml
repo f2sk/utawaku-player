@@ -1,0 +1,62 @@
+# 曲データの更新。Holodex から data/streams.txt の配信の歌区間を取り直して songs.json を作り、
+# 中身が変わっていればコミットする（アプリはこのファイルを取りに来る）。あわせて新しい歌枠の候補を Issue で知らせる。
+#
+# 起動: 外部の定時実行サービス（cron-job.org 等）から1日1回 workflow_dispatch を呼ぶ（Actions の schedule は使わない）。
+#   POST https://api.github.com/repos/<owner>/<repo>/actions/workflows/update-songs.yml/dispatches
+#   ヘッダ Authorization: Bearer <Actions の実行だけを許したトークン>、本文 {"ref":"main"}
+# 必要な Secret: HOLODEX_API_KEY（Holodex の Account Settings で発行したキー）
+name: 曲データの更新
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: update-songs
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HOLODEX_API_KEY: ${{ secrets.HOLODEX_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Holodex から歌区間を取得
+        run: python3 tools/fetch_holodex_songs.py data/streams.txt data/holodex.json
+
+      - name: songs.json を作る
+        run: python3 tools/build_songs.py
+
+      - name: 変わっていればコミット
+        run: |
+          if git diff --quiet -- app/src/main/assets/songs.json; then
+            echo "曲データに変更なし"
+            git checkout -- data/holodex.json   # 曲データに効かない差分（題名の変更等）だけならコミットしない
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/songs.json data/holodex.json
+          git commit -m "曲データを更新（Holodex）"
+          git push
+
+      - name: 新しい歌枠の候補を Issue で知らせる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/check_new_streams.py --out candidates.md
+          title="新しい歌枠の候補"
+          num=$(gh issue list --state open --search "in:title $title" --json number,title \
+                --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -f candidates.md ]; then
+            if [ -n "$num" ]; then gh issue edit "$num" --body-file candidates.md
+            else gh issue create --title "$title" --body-file candidates.md; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "候補が無くなったので閉じます。"
+          fi
