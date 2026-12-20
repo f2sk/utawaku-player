@@ -54,6 +54,8 @@ class MainActivity : Activity() {
     private lateinit var total: TextView
     private lateinit var playPause: ImageButton
     private lateinit var shuffleBtn: ImageButton
+    /** 今の曲・再生操作の欄（キーボードが出ている間は隠す） */
+    private val panel = mutableListOf<View>()
     private lateinit var prevView: TextView
     private lateinit var nextView: TextView
     private var dragging = false
@@ -86,10 +88,15 @@ class MainActivity : Activity() {
             // 起動・復帰時に検索欄がフォーカスを取ってキーボードが出ないよう、画面全体で先にフォーカスを受ける
             isFocusableInTouchMode = true
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
-            // targetSdk 35 は端まで描画が強制されるので、システムバーの分だけ内側に寄せる
+            // targetSdk 35 は端まで描画が強制されるので、システムバーの分だけ内側に寄せる。
+            // キーボードが出ている間は、その高さだけ下を空けて検索欄を見えるようにし、
+            // 今の曲・再生操作の欄は隠して一覧（検索結果）を広く使う
             setOnApplyWindowInsetsListener { v, ins ->
                 val b = ins.getInsets(android.view.WindowInsets.Type.systemBars())
-                v.setPadding(dp(12) + b.left, b.top + dp(4), dp(12) + b.right, b.bottom)
+                val imeOn = ins.isVisible(android.view.WindowInsets.Type.ime())
+                val ime = ins.getInsets(android.view.WindowInsets.Type.ime()).bottom
+                v.setPadding(dp(12) + b.left, b.top + dp(4), dp(12) + b.right, maxOf(b.bottom, ime))
+                for (p in panel) p.visibility = if (imeOn) View.GONE else View.VISIBLE
                 ins
             }
         }
@@ -255,6 +262,7 @@ class MainActivity : Activity() {
         root.addView(times)
         root.addView(around)
         root.addView(controls)
+        panel += listOf(header, seek, times, around, controls)
         setContentView(root)
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)

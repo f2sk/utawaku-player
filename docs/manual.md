@@ -8,7 +8,7 @@
 
 ### 必要なもの
 
-- Android 8.0 以上のスマホ
+- Android 11 以上のスマホ
 - YouTube Music アプリと YouTube アプリ（画面を消したまま聴くには YouTube Premium が必要）
 
 ### インストール
