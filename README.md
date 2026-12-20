@@ -57,6 +57,9 @@
 - Android 11 以上
 - YouTube Music アプリと YouTube アプリ（バックグラウンド再生には YouTube Premium）
 - 初回起動時に「通知へのアクセス」を許可（YouTube Music / YouTube の操作に使う）
+  - 許可画面には「通知の読み取り・メッセージへの返信・設定の変更」などと出るが、これは Android がこの許可に対して必ず出す定型の説明。
+    他のアプリの再生を操作する機能（`MediaSessionManager.getActiveSessions`）は、この許可を持つアプリにしか使えないため必要になる。
+    このアプリは通知の中身を読まず、返信も設定の変更もしない（許可のための部品 [ListenerService.kt](app/src/main/java/com/f2sk/utawaku/ListenerService.kt) は再生の操作を始めるだけ）
 - 「他のアプリの上に重ねて表示」を許可（強く推奨）。このアプリを見ていない時（画面オフ・他のアプリ使用中）に YouTube Music と YouTube の間で切り替わると、Android の制限で切替先が無音になる。切替の瞬間だけ見えない重ね表示（1px・透明）や透明な画面を出してこれを避ける。YouTube が終了していた時に起動し直すのにも使う
 
 ## 使い方
