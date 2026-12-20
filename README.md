@@ -3,8 +3,8 @@
 音乃瀬奏さんの歌枠アーカイブを、**曲単位で順番に再生する** Android アプリ（非公式・ファンメイド）。
 
 <p>
-<img src="docs/img/tap_ytm.gif" width="280" alt="曲名をタップしてYouTube Musicを開き、□からアプリに戻る">
-<img src="docs/img/queue.gif" width="280" alt="別々の配信の曲をC+でキューに入れ、キュータブで先頭の曲をタップして再生">
+<img src="docs/img/switch_apps.gif" width="280" alt="キューのニアを再生し、曲名をタップしてYouTube Musicを開く。□でアプリに戻って⏭で次の鱗へ進むとYouTubeに切り替わり、曲名をタップするとYouTubeの再生画面が開く">
+<img src="docs/img/queue.gif" width="280" alt="検索でニアと鱗を探してC+でキューに入れ、ランダムで10曲を後ろに追加。キュータブで先頭のニアをタップして再生">
 </p>
 
 再生そのものは端末の **YouTube Music アプリ**（YouTube Music では再生できない一部の配信だけ YouTube アプリ）が行い、このアプリは通知へのアクセス権限（MediaController）で
