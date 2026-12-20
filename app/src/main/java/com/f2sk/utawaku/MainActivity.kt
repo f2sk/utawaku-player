@@ -296,6 +296,7 @@ class MainActivity : Activity() {
         restoreAll = back; restoreTries = 3
         refill()
         if (!back) list.setSelection(0)
+        render()   // ランダムボタンの薄さなど、タブで変わる表示を直す
     }
 
     /** 今のモードと検索語で一覧を作り直す（キュー・プレイリストの変更時も呼ばれる） */
