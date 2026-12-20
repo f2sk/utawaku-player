@@ -98,7 +98,6 @@ Holodex に歌枠と曲のタイムスタンプが登録されているチャン
 まず `check_new_streams.py` で、曲が登録された配信の数を確かめてください。
 
 YouTube Music も使いたくなったら、アプリの調査機能で YouTube Music で流せない配信を調べて `data/ytm_ng.json` に置くと、今の形（YouTube Music 優先、流せない配信だけ YouTube）になります。
-なお YouTube アプリは再生中に離れると小窓（PIP）になりますが、「最近使ったアプリ」から切り替えると小窓は出ません。
 
 ## 出典・権利表記
 
