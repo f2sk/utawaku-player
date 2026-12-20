@@ -82,6 +82,21 @@
 ビルド: Android Studio 同梱の JBR で `./gradlew assembleDebug`。
 配布用は `./gradlew assembleRelease`（署名鍵の設定はリポジトリ外のプロパティファイルから読む。無ければ未署名）。
 
+## ほかのチャンネルで使う
+
+曲データは Holodex の配信ごとの曲リストだけから作っているので、
+Holodex に歌枠と曲のタイムスタンプが登録されているチャンネルなら、フォークして自由に使えます。
+
+差し替えるところ:
+- `data/streams.txt`: 対象の歌枠の動画 ID 一覧
+- `tools/check_new_streams.py` のチャンネル ID（`KANADE`）
+- `data/ytm_ng.json`: YouTube Music で流せない配信（アプリの調査機能で確認）
+- アプリが曲データを取りに行く URL（`DataUpdate.kt` の `URL_DEFAULT` を自分のリポジトリの songs.json に）
+- 画面や説明の文言、アプリ名・パッケージ名
+
+曲の登録が少ないチャンネルでは、歌枠があっても曲が入っていないことがあります。
+まず `check_new_streams.py` で、曲が登録された配信の数を確かめてください。
+
 ## 出典・権利表記
 
 - **非公式**: ホロライブプロダクション（カバー株式会社）・音乃瀬奏さん・YouTube／Google とは関係ありません。
