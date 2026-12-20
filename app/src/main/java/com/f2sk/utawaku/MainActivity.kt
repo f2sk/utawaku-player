@@ -48,6 +48,7 @@ class MainActivity : Activity() {
     private lateinit var now: TextView
     private lateinit var nowSub: TextView
     private lateinit var nowStream: TextView
+    private lateinit var nowAdd: TextView
     private lateinit var artView: ImageView
     private lateinit var seek: SeekBar
     private lateinit var elapsed: TextView
@@ -209,6 +210,18 @@ class MainActivity : Activity() {
         nowStream = TextView(this).apply { setTextColor(dim); textSize = 12f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
         names.addView(now); names.addView(nowSub); names.addView(nowStream)
         header.addView(names)
+        // 今の曲をプレイリストに追加（キューやランダムで流れてきた曲もここから入れられる）
+        nowAdd = TextView(this).apply {
+            text = "L+"; contentDescription = "今の曲をプレイリストに追加"
+            gravity = Gravity.CENTER
+            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(dim)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(6).toFloat(); setStroke(dp(1), dim)
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(32)).apply { marginStart = dp(8) }
+            setOnClickListener { Seq.current?.let { addToPlaylist(it) } }
+        }
+        header.addView(nowAdd)
 
         // ---- 曲の中の位置（ドラッグでその曲の中を移動）----
         seek = SeekBar(this).apply {
@@ -556,6 +569,7 @@ class MainActivity : Activity() {
             else -> listOf(s.artist, Seq.position).filter { x -> x.isNotEmpty() }.joinToString(" · ")
         }
         nowStream.text = s?.let { "${it.date}  ${it.streamTitle}" } ?: ""
+        nowAdd.visibility = if (s == null) View.INVISIBLE else View.VISIBLE
         // 既定は原曲ジャケ（Holodex の art）。サムネ表示中か、ジャケが無い曲は配信のサムネ
         val artUrl = s?.let { Art.urlFor(it) }
         if (artUrl != shownArt) {
