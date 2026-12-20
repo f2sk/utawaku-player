@@ -73,8 +73,8 @@ object Seq {
     /** 今の曲がキューから来たか（表示用） */
     var fromQueue = false; private set
     val active: Boolean get() = st != St.IDLE
-    /** 試験用: 各曲を先頭から N 秒だけ再生する（null なら区間どおり） */
-    var testSec: Int? = null
+    /** 試験用: 各曲を先頭から N 秒だけ再生する（null なら区間どおり）。試験コマンドの play でだけ付き、停止・画面からの再生で消える */
+    var testSec: Int? = null; private set
     /** 停止した理由など、画面に出す一言 */
     var message = ""; private set
 
@@ -182,7 +182,8 @@ object Seq {
      * 一覧 list の i 曲目から再生（以後はキュー → 一覧の続き の順）。
      * activity は YTM 未起動時の起動に使う（前面にいる画面から呼ぶこと）
      */
-    fun play(list: List<Song>, i: Int, activity: Context?) {
+    fun play(list: List<Song>, i: Int, activity: Context?, test: Int? = null) {
+        testSec = test
         if (st != St.IDLE) finishQueueHead()   // キューの曲の途中で別の曲を選んだ = その曲は流し終えた扱い
         context = list
         if (context.isEmpty()) return
@@ -192,6 +193,7 @@ object Seq {
 
     /** キューの i 番目から再生（それより前のキューは捨てる。i 番目は流し終えるまでキューの先頭に残す） */
     fun playFromQueue(i: Int, activity: Context?) {
+        testSec = null
         val s = Library.dropBefore(i) ?: return
         start(s, true, activity)
     }
@@ -385,6 +387,7 @@ object Seq {
     }
 
     fun stop(msg: String = "") {
+        testSec = null
         if (st == St.IDLE && msg.isEmpty()) return
         st = St.IDLE
         message = msg

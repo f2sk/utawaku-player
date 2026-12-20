@@ -525,8 +525,7 @@ class MainActivity : Activity() {
             // 試験用: 曲データの更新を今すぐ取りに行く（url で取得先を差し替え可）
             "fetch" -> DataUpdate.check(this, force = true, url = i.getStringExtra("url") ?: DataUpdate.URL_DEFAULT)
             "play" -> {
-                Seq.testSec = i.getIntExtra("test", -1).takeIf { it > 0 }
-                Seq.play(Songs.all, i.getIntExtra("i", 0), this)
+                Seq.play(Songs.all, i.getIntExtra("i", 0), this, test = i.getIntExtra("test", -1).takeIf { it > 0 })
             }
             "enqueue" -> Songs.all.getOrNull(i.getIntExtra("i", 0))?.let { enqueue(it) }
             "stop" -> Seq.stop("停止しました")
