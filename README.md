@@ -70,7 +70,7 @@
 | 手順 | スクリプト | 入出力 |
 |---|---|---|
 | 1. Holodex から歌区間を取得 | `tools/fetch_holodex_songs.py` | `data/streams.txt`（対象の配信の一覧）→ `data/holodex.json`（API キーは各自 Holodex で発行し、環境変数 `HOLODEX_API_KEY` で渡す） |
-| 2. 曲データを作る | `tools/build_songs.py` | → `songs.json`（曲名の表記を整え、YouTube Music で再生できない配信 `data/ytm_ng.json` に印を付ける。中身が変わらなければ書き直さない） |
+| 2. 曲データを作る | `tools/build_songs.py` | → `songs.json`（曲名の表記を整え、YouTube Music で再生できない配信 `data/ytm_ng.json` に印を付ける。このファイルが無ければ全配信を YouTube で流す。中身が変わらなければ書き直さない） |
 | 3. 新しい歌枠の候補を探す | `tools/check_new_streams.py` | Holodex に曲が登録されているのに `streams.txt` にも `data/excluded.txt`（入れない動画）にも無い動画を書き出す |
 
 - 対象は奏さんのチャンネルの歌枠のみ（メンバー限定・MV／歌ってみた・歌枠でない配信は入れない）。歌区間の登録・修正は Holodex 側で行う。
@@ -89,13 +89,16 @@ Holodex に歌枠と曲のタイムスタンプが登録されているチャン
 
 差し替えるところ:
 - `data/streams.txt`: 対象の歌枠の動画 ID 一覧
-- `tools/check_new_streams.py` のチャンネル ID（`KANADE`）
-- `data/ytm_ng.json`: YouTube Music で流せない配信（アプリの調査機能で確認）
+- `tools/check_new_streams.py`・`tools/build_songs.py` のチャンネル ID（`KANADE`）
+- `data/ytm_ng.json`: **まずは消すのがおすすめ**。無ければ全配信を YouTube アプリで流すので、YouTube Music との切り替えが起きず動きが単純になる
 - アプリが曲データを取りに行く URL（`DataUpdate.kt` の `URL_DEFAULT` を自分のリポジトリの songs.json に）
 - 画面や説明の文言、アプリ名・パッケージ名
 
 曲の登録が少ないチャンネルでは、歌枠があっても曲が入っていないことがあります。
 まず `check_new_streams.py` で、曲が登録された配信の数を確かめてください。
+
+YouTube Music も使いたくなったら、アプリの調査機能で YouTube Music で流せない配信を調べて `data/ytm_ng.json` に置くと、今の形（YouTube Music 優先、流せない配信だけ YouTube）になります。
+なお YouTube アプリは再生中に離れると小窓（PIP）になりますが、「最近使ったアプリ」から切り替えると小窓は出ません。
 
 ## 出典・権利表記
 

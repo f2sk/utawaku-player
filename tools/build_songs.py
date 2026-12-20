@@ -9,10 +9,11 @@ Holodex に登録された歌区間から、アプリに同梱する曲リスト
       (feat. …) / (ft. …)、ひらがなだけの読み (うろこ) など、末尾の「 - English」は外す
       (Acapella) / (Short ver.) / [3D Live] のような版の注記は残す
   - YouTube Music で再生できない配信（data/ytm_ng.json）には "yt": true を付ける（アプリは YouTube アプリで流す）
+    data/ytm_ng.json が無ければ、全配信に "yt": true を付ける（YouTube アプリだけで流す）
 
 実行方法:
     python tools/build_songs.py
-      入力 : data/streams.txt, data/holodex.json（tools/fetch_holodex_songs.py で取得）, data/ytm_ng.json
+      入力 : data/streams.txt, data/holodex.json（tools/fetch_holodex_songs.py で取得）, data/ytm_ng.json（無くてもよい）
       出力 : app/src/main/assets/songs.json（generated = 作った日時を曲データの版とする）と、要約（標準出力）
 
 依存: 標準ライブラリのみ（Python 3.10 以上）
@@ -64,7 +65,9 @@ def display_title(name: str) -> str:
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     hd = json.loads((ROOT / "data/holodex.json").read_text(encoding="utf-8"))
-    ytm_ng = set(json.loads((ROOT / "data/ytm_ng.json").read_text(encoding="utf-8"))["videoIds"])
+    ng_file = ROOT / "data/ytm_ng.json"
+    # 一覧が無ければ全配信を YouTube アプリで流す（None = 全部）
+    ytm_ng = set(json.loads(ng_file.read_text(encoding="utf-8"))["videoIds"]) if ng_file.exists() else None
 
     rows = []
     for vid in stream_ids():
@@ -79,7 +82,7 @@ def main():
     streams, songs = [], []
     for at, v in rows:
         st = {"videoId": v["id"], "date": at.strftime("%Y/%m/%d"), "title": v["title"], "duration": v["duration"] or 0}
-        if v["id"] in ytm_ng:
+        if ytm_ng is None or v["id"] in ytm_ng:
             st["yt"] = True
         streams.append(st)
         for h in sorted(v["songs"], key=lambda h: h["start"]):
