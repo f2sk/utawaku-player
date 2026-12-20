@@ -39,8 +39,12 @@ android {
     buildTypes {
         debug {
             versionNameSuffix = "-" + gitId()
+            // リリース版と並べて入れられるよう別アプリにする（試験はこちらだけを入れ替える）
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "歌枠プレイヤー（開発）"
         }
         release {
+            manifestPlaceholders["appLabel"] = "歌枠プレイヤー"
             isMinifyEnabled = false
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
