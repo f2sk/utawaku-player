@@ -49,14 +49,29 @@ jobs:
       - name: 新しい歌枠の候補を Issue で知らせる
         env:
           GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           python3 tools/check_new_streams.py --out candidates.md
           title="新しい歌枠の候補"
           num=$(gh issue list --state open --search "in:title $title" --json number,title \
                 --jq ".[] | select(.title == \"$title\") | .number" | head -1)
           if [ -f candidates.md ]; then
-            if [ -n "$num" ]; then gh issue edit "$num" --body-file candidates.md
-            else gh issue create --title "$title" --body-file candidates.md; fi
+            # 担当者をリポジトリの持ち主にして、Watch の設定によらず通知が届くようにする
+            if [ -n "$num" ]; then
+              gh issue view "$num" --json body --jq .body > before.md
+              gh issue edit "$num" --body-file candidates.md --add-assignee "$OWNER"
+              # 本文の書き換えだけでは通知が飛ばないので、増えた候補はコメントでも知らせる
+              grep -E '^\| [0-9]{4}/' candidates.md | while IFS= read -r row; do
+                id=$(grep -oE '`[A-Za-z0-9_-]{11}`' <<< "$row" | head -1)
+                grep -qF -- "$id" before.md || echo "$row"
+              done > added.md
+              if [ -s added.md ]; then
+                { echo "候補が増えました。"; echo; grep -E -A1 '^\| 日付' candidates.md; cat added.md; } > comment.md
+                gh issue comment "$num" --body-file comment.md
+              fi
+            else
+              gh issue create --title "$title" --body-file candidates.md --assignee "$OWNER"
+            fi
           elif [ -n "$num" ]; then
             gh issue close "$num" --comment "候補が無くなったので閉じます。"
           fi
