@@ -75,6 +75,7 @@ object Songs {
                 date, stTitle, o.optString("art"), yt, "$vid|$title|$n")
         }
         require(list.isNotEmpty()) { "曲が無い" }
-        return version to list
+        // 新しい配信を上にする（ファイルは古い順）。配信の中の曲順は歌った順のまま
+        return version to list.groupBy { it.videoId }.values.reversed().flatten()
     }
 }
