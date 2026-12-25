@@ -498,7 +498,12 @@ object Seq {
                     playingTitle = title()
                     seek()
                 } else if (dt > 12000) {
-                    if (tries < 2 && c != null) {
+                    if (tries < 2 && c != null && c.playbackState?.state == PlaybackState.STATE_STOPPED && (uiVisible || canLaunchBg())) {
+                        // 画面を閉じられたアプリは、セッションだけ「停止」で残って playFromUri に反応しないことがある → 起動し直す
+                        L.d("切替が来ない（相手は停止中）→ 起動し直す")
+                        launch(s, ctx)
+                        tries = 2  // 起動しても来なければ飛ばす
+                    } else if (tries < 2 && c != null) {
                         tries++
                         L.d("切替が来ない → playFromUri 再送")
                         c.transportControls.playFromUri(Uri.parse(urlOf(s)), null)
