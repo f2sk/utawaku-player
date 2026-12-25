@@ -9382,5 +9382,49 @@
     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/64/31/52/6431522d-6c12-e61d-cbb8-adc3cf760330/4534530113924.jpg/100x100bb.jpg"
    }
   ]
+ },
+ "P1mfvW3qnEA": {
+  "id": "P1mfvW3qnEA",
+  "title": "【 #ホロクリスマス歌枠リレー 】22時から歌うよー!!メリークリスマス!!【音乃瀬奏】#ReGLOSS",
+  "duration": 1161,
+  "available_at": "2026-12-24T13:00:42.000Z",
+  "channel": {
+   "id": "UCWQtYtq9EOB4-I5P-3fh8lA",
+   "name": "Kanade Ch. 音乃瀬奏 ‐ ReGLOSS"
+  },
+  "songs": [
+   {
+    "name": "星座になれたら / If I could be a constellation",
+    "original_artist": "結束バンド",
+    "start": 92,
+    "end": 345,
+    "itunesid": 1657318884,
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/51/3b/00/513b003d-5583-4533-168b-f213c245b53f/4534530141828.jpg/100x100bb.jpg"
+   },
+   {
+    "name": "結び / musubi",
+    "original_artist": "Ayumu Imazu",
+    "start": 411,
+    "end": 616,
+    "itunesid": 6817260751,
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/aa/54/c5/aa54c5c6-e8e0-a701-6329-2c3a6fa228c2/26UM1IM20018.rgb.jpg/100x100bb.jpg"
+   },
+   {
+    "name": "アイシカケ / Aishikake",
+    "original_artist": "音乃瀬奏",
+    "start": 688,
+    "end": 878,
+    "itunesid": 6818738798,
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/69/b5/29/69b52961-77b5-eec3-e4e9-28fe6d5e3a21/4580883422503_art.png/100x100bb.jpg"
+   },
+   {
+    "name": "You & 合図 / You & aIzu",
+    "original_artist": "音乃瀬奏",
+    "start": 956,
+    "end": 1112,
+    "itunesid": 1894140953,
+    "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/62/d0/80/62d08080-9d5c-3cb5-bdff-c8e4af5284b5/4580883395821_art.png/100x100bb.jpg"
+   }
+  ]
  }
 }
