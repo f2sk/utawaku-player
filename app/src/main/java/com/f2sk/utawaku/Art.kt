@@ -51,4 +51,21 @@ object Art {
             main.post { cb(bmp) }
         }
     }
+
+    // ---- 配信選びの一覧に並べる小さなサムネ（枚数が多いので、小さい版を別に持つ）----
+    private val smallCache = LruCache<String, Bitmap>(100)
+    private val smallPool = Executors.newFixedThreadPool(3)
+
+    fun loadSmall(videoId: String, cb: (Bitmap?) -> Unit) {
+        smallCache.get(videoId)?.let { cb(it); return }
+        smallPool.execute {
+            val bmp = runCatching {
+                URL("https://i.ytimg.com/vi/$videoId/mqdefault.jpg").openStream().use {
+                    BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 })
+                }
+            }.getOrNull()
+            if (bmp != null) smallCache.put(videoId, bmp)
+            main.post { cb(bmp) }
+        }
+    }
 }

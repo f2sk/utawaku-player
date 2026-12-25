@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- プレイリストに追加 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,21C5,15.500 2.500,12 2.500,8.300C2.500,5.400 4.700,3.200 7.500,3.200C9.300,3.200 11,4.100 12,5.600C13,4.100 14.700,3.200 16.500,3.200C19.300,3.200 21.500,5.400 21.500,8.300C21.500,12 19,15.500 12,21z" />
+</vector>

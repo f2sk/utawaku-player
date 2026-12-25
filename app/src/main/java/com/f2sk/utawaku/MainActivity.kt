@@ -38,8 +38,12 @@ class MainActivity : Activity() {
     private val dim = Color.parseColor("#9A9A9A")
     private val accent = Color.parseColor("#FFB74D")
     private val streamBg = Color.parseColor("#263238")   // 配信の見出しの帯
-    private val streamFg = Color.parseColor("#B0BEC5")
-    private val tabOn = Color.parseColor("#37474F")
+    private val streamFg = Color.parseColor("#DBE6EA")
+    private val dateFg = Color.parseColor("#FFCF8A")     // 日付
+    private val tone = Color.parseColor("#2A2E35")       // 押せるもの（ふつうのボタン）の塗り
+    private val card = Color.parseColor("#1C1F24")       // 今の曲と操作の欄・配信選びの面
+    private val nowBg = Color.parseColor("#2C2418")      // 再生中・今いる所の行
+    private val onAccent = Color.parseColor("#231500")   // オレンジの塗りの上の文字
 
     private enum class Mode { ALL, QUEUE, PLAYLISTS, PLAYLIST }
     private var mode = Mode.ALL
@@ -49,7 +53,7 @@ class MainActivity : Activity() {
     private lateinit var now: TextView
     private lateinit var nowSub: TextView
     private lateinit var nowStream: TextView
-    private lateinit var nowAdd: TextView
+    private lateinit var nowAdd: View
     private lateinit var artView: ImageView
     private lateinit var seek: SeekBar
     private lateinit var elapsed: TextView
@@ -65,7 +69,7 @@ class MainActivity : Activity() {
     private lateinit var overlay: Button
     private lateinit var access: Button
     private lateinit var count: TextView
-    private lateinit var jumpBtn: TextView
+    private lateinit var jumpBtn: View
     private lateinit var infoBtn: TextView
     private lateinit var updateDot: View
     private lateinit var searchRow: LinearLayout
@@ -109,20 +113,22 @@ class MainActivity : Activity() {
         access = btn("通知へのアクセスを許可（YouTube Music / YouTube の操作に必要）") {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
-        root.addView(access)
+        root.addView(access, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(6) })
         // YouTube の配信へ切り替える時、YouTube が終了していると背面から起動できない。この許可があれば起動できる
         overlay = btn("「他のアプリの上に重ねて表示」を許可（YouTube Music と YouTube の切替で音が出なくなるのを防ぐのに必要）") {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName")))
         }
-        root.addView(overlay)
+        root.addView(overlay, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(6) })
 
         // ---- タブ ----
-        val tabRow = LinearLayout(this)
+        val tabRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(4), 0, dp(6)) }
         tabs = listOf("全曲" to Mode.ALL, "キュー" to Mode.QUEUE, "プレイリスト" to Mode.PLAYLISTS).map { (t, m) ->
             TextView(this).apply {
-                text = t; textSize = 15f; gravity = Gravity.CENTER; setTextColor(fg)
-                setPadding(0, dp(10), 0, dp(10))
-                layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+                text = t; gravity = Gravity.CENTER; maxLines = 1
+                // 端末の文字を大きくしていても切れないよう、入る大きさまで自動で縮める
+                setAutoSizeTextTypeUniformWithConfiguration(9, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+                setPadding(dp(6), 0, dp(6), 0)
+                layoutParams = LinearLayout.LayoutParams(0, dp(38), 1f).apply { marginEnd = dp(6) }
                 setOnClickListener { switchTo(m) }
             }.also { tabRow.addView(it) }
         }
@@ -146,11 +152,11 @@ class MainActivity : Activity() {
         root.addView(tabRow)
 
         // ---- 一覧の上の帯（キュー: 件数＋クリア / プレイリスト詳細: 戻る＋名前）----
-        bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, 0, 0) }
+        bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(6)) }
         barText = TextView(this).apply {
             setTextColor(fg); textSize = 15f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
-            setPadding(0, dp(10), 0, dp(10))
+            setPadding(dp(12), dp(9), dp(12), dp(9))
         }
         barBtn = btn("") {}
         bar.addView(barText); bar.addView(barBtn)
@@ -181,7 +187,8 @@ class MainActivity : Activity() {
 
         // ---- 検索欄＋件数（一覧の下・再生操作の上）----
         val search = EditText(this).apply {
-            hint = "曲名・アーティストで絞り込み"
+            hint = "曲名・アーティスト"; textSize = 15f; background = null
+            setPadding(dp(8), dp(11), 0, dp(11))
             setTextColor(fg); setHintTextColor(dim); isSingleLine = true
             layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
             // キーボードの確定キーで閉じる（絞り込みは入力のたびに済んでいる）
@@ -196,32 +203,37 @@ class MainActivity : Activity() {
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             })
         }
-        searchRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        searchRow.addView(search)
-        count = TextView(this).apply { setTextColor(dim); textSize = 12f; setPadding(dp(8), 0, 0, 0) }
-        searchRow.addView(count)
+        count = TextView(this).apply { setTextColor(dim); textSize = 12f; setPadding(dp(4), 0, 0, 0) }
+        val searchBox = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            background = fill(tone, 22, ripple = false)
+            setPadding(dp(12), 0, dp(12), 0)
+            layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+            addView(icon(R.drawable.ic_search, dim), LinearLayout.LayoutParams(dp(20), dp(20)))
+            addView(search); addView(count)
+        }
         // 配信の一覧から選んで、その配信の先頭へ移動する（全曲タブのみ）
-        jumpBtn = TextView(this).apply {
-            text = "配信"; contentDescription = "配信を選んで移動"
-            gravity = Gravity.CENTER
-            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(dim)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(6).toFloat(); setStroke(dp(1), dim)
-            }
-            layoutParams = LinearLayout.LayoutParams(dp(52), dp(36)).apply { marginStart = dp(8) }
+        jumpBtn = LinearLayout(this).apply {
+            gravity = Gravity.CENTER; contentDescription = "配信を選んで移動"
+            background = fill(accent, 22)
+            setPadding(dp(13), 0, dp(15), 0)
+            layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT).apply { marginStart = dp(8) }
+            addView(icon(R.drawable.ic_calendar, onAccent), LinearLayout.LayoutParams(dp(19), dp(19)))
+            addView(TextView(context).apply {
+                text = "配信を選ぶ"; textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(onAccent); setPadding(dp(6), 0, 0, 0)
+            })
             setOnClickListener { pickStream() }
         }
-        searchRow.addView(jumpBtn)
+        searchRow = LinearLayout(this).apply { setPadding(0, dp(8), 0, dp(8)); addView(searchBox); addView(jumpBtn) }
 
         // ---- 今の曲: ジャケット（タップで原曲ジャケ⇔配信サムネ）＋曲名（タップで YTM の再生画面へ）----
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(8), 0, dp(8))
         }
         artView = ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            setBackgroundColor(Color.parseColor("#2A2A2A"))
-            layoutParams = LinearLayout.LayoutParams(dp(96), dp(96)).apply { marginEnd = dp(12) }
+            background = fill(tone, 10, ripple = false); clipToOutline = true
+            layoutParams = LinearLayout.LayoutParams(dp(72), dp(72)).apply { marginEnd = dp(12) }
             setOnClickListener {
                 Art.thumbMode = !Art.thumbMode
                 render(); Seq.changed()   // 通知のジャケも切り替える
@@ -234,7 +246,7 @@ class MainActivity : Activity() {
             setOnClickListener { Seq.openYtm() }
         }
         now = TextView(this).apply {
-            setTextColor(fg); textSize = 20f; setTypeface(typeface, Typeface.BOLD); maxLines = 2
+            setTextColor(fg); textSize = 18f; setTypeface(typeface, Typeface.BOLD); maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
         nowSub = TextView(this).apply { setTextColor(dim); textSize = 14f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
@@ -242,20 +254,15 @@ class MainActivity : Activity() {
         names.addView(now); names.addView(nowSub); names.addView(nowStream)
         header.addView(names)
         // 今の曲をプレイリストに追加（キューやランダムで流れてきた曲もここから入れられる）
-        nowAdd = TextView(this).apply {
-            text = "L+"; contentDescription = "今の曲をプレイリストに追加"
-            gravity = Gravity.CENTER
-            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(dim)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(6).toFloat(); setStroke(dp(1), dim)
-            }
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(32)).apply { marginStart = dp(8) }
+        nowAdd = iconBtn().apply {
+            setImageResource(R.drawable.ic_heart); contentDescription = "今の曲をプレイリストに追加"
             setOnClickListener { Seq.current?.let { addToPlaylist(it) } }
         }
         header.addView(nowAdd)
 
         // ---- 曲の中の位置（ドラッグでその曲の中を移動）----
         seek = SeekBar(this).apply {
+            progressTintList = ColorStateList.valueOf(accent); thumbTintList = ColorStateList.valueOf(accent)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar, v: Int, fromUser: Boolean) {
                     if (fromUser) elapsed.text = mmss(v.toLong())
@@ -274,24 +281,28 @@ class MainActivity : Activity() {
 
         // ---- 再生操作 ----
         val controls = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        fun ctl(icon: Int, desc: String, size: Int, f: () -> Unit) = ImageButton(this).apply {
+        // 左右2つずつを同じ幅にして、再生ボタンが中央に来るようにする
+        fun ctl(icon: Int, desc: String, pad: Int, f: () -> Unit) = ImageButton(this).apply {
             setImageResource(icon); contentDescription = desc
             imageTintList = ColorStateList.valueOf(fg)
-            background = null
+            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(Color.parseColor("#40FFFFFF")), null, null)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)).apply { setMargins(dp(12), 0, dp(12), 0) }
+            setPadding(dp(pad), dp(pad), dp(pad), dp(pad))
+            layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f)
             setOnClickListener { f() }
         }.also { controls.addView(it) }
-        shuffleBtn = ctl(R.drawable.ic_shuffle, "ランダム", 48) { shuffle() }
-        ctl(android.R.drawable.ic_media_previous, "前の曲", 64) { Seq.prev() }
-        playPause = ctl(android.R.drawable.ic_media_play, "再生/一時停止", 80) { Seq.togglePause(this) }
-        ctl(android.R.drawable.ic_media_next, "次の曲", 64) { Seq.next() }
-        // ランダムボタンと同じ大きさにして、再生ボタンが画面中央に来るようにする
-        ctl(android.R.drawable.ic_menu_share, "なうぷれを共有", 48) { shareNowPlaying() }
+        shuffleBtn = ctl(R.drawable.ic_shuffle, "ランダム", 14) { shuffle() }
+        ctl(R.drawable.ic_prev, "前の曲", 10) { Seq.prev() }
+        playPause = ctl(R.drawable.ic_play, "再生/一時停止", 13) { Seq.togglePause(this) }.apply {
+            imageTintList = ColorStateList.valueOf(onAccent)
+            background = fill(accent, 30)
+            layoutParams = LinearLayout.LayoutParams(dp(60), dp(60)).apply { marginStart = dp(6); marginEnd = dp(6) }
+        }
+        ctl(R.drawable.ic_next, "次の曲", 10) { Seq.next() }
+        ctl(R.drawable.ic_share, "なうぷれを共有", 14) { shareNowPlaying() }
 
         // ---- 前後の曲 ----
-        val around = LinearLayout(this).apply { setPadding(0, 0, 0, dp(4)) }
+        val around = LinearLayout(this).apply { setPadding(dp(4), dp(2), dp(4), dp(2)) }
         fun side(g: Int) = TextView(this).apply {
             setTextColor(dim); textSize = 12f; gravity = g; maxLines = 2; ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
@@ -301,12 +312,14 @@ class MainActivity : Activity() {
 
         // ---- 下部: 検索と、今の曲・再生操作（親指の届く位置）----
         root.addView(searchRow)
-        root.addView(header)
-        root.addView(seek)
-        root.addView(times)
-        root.addView(around)
-        root.addView(controls)
-        panel += listOf(header, seek, times, around, controls)
+        val nowCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = fill(card, 18, ripple = false)
+            setPadding(dp(12), dp(12), dp(12), dp(8))
+        }
+        for (v in listOf(header, seek, times, around, controls)) nowCard.addView(v)
+        root.addView(nowCard, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(6) })
+        panel += nowCard
         setContentView(root)
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
@@ -333,7 +346,8 @@ class MainActivity : Activity() {
         mode = m; openPl = pl
         val sel = when (m) { Mode.ALL -> 0; Mode.QUEUE -> 1; else -> 2 }
         tabs.forEachIndexed { i, t ->
-            t.setBackgroundColor(if (i == sel) tabOn else Color.TRANSPARENT)
+            t.background = fill(if (i == sel) accent else tone, 20)
+            t.setTextColor(if (i == sel) onAccent else fg)
             t.setTypeface(null, if (i == sel) Typeface.BOLD else Typeface.NORMAL)
         }
         // 全曲へ戻った時は離れた時の位置に戻す（全曲タブを押し直した時は従来どおり先頭へ）
@@ -362,15 +376,16 @@ class MainActivity : Activity() {
         when (mode) {
             Mode.QUEUE -> {
                 bar.visibility = View.VISIBLE
-                barText.text = if (shown.isEmpty()) "キューは空です（全曲の C+ で追加）"
-                    else if (waiting <= 0) "次に流す曲はありません（全曲の C+ で追加）" else "次に流す ${waiting}曲"
-                barText.setOnClickListener(null)
+                barText.text = if (shown.isEmpty()) "キューは空です（全曲の各行のボタンで追加）"
+                    else if (waiting <= 0) "次に流す曲はありません（全曲の各行のボタンで追加）" else "次に流す ${waiting}曲"
+                barText.setOnClickListener(null); barText.isClickable = false; barText.background = null
                 barBtn.visibility = if (waiting <= 0) View.GONE else View.VISIBLE
                 barBtn.text = "クリア"; barBtn.setOnClickListener { Library.clearQueue(keepHead = Seq.headIsCurrent) }
             }
             Mode.PLAYLIST -> {
                 bar.visibility = View.VISIBLE
                 barText.text = "‹  ${openPl?.name}"
+                if (barText.background == null) barText.background = fill(tone, 12)   // 押すとプレイリストの一覧へ戻る
                 barText.setOnClickListener { switchTo(Mode.PLAYLISTS) }
                 barBtn.visibility = View.VISIBLE
                 barBtn.text = "全部キューへ"
@@ -502,35 +517,103 @@ class MainActivity : Activity() {
         }
     }
 
-    /** 配信の一覧（日付・曲数・題名）を出し、選んだ配信の先頭の曲へ移動する。絞り込み中は、その結果に含まれる配信だけ */
+    /** 配信の一覧（サムネ・日付・曲数・題名・曲名）を下から出し、選んだ配信の先頭の曲へ移動する。絞り込み中は、その結果に含まれる配信だけ */
     private fun pickStream() {
         hideKeyboard()
         val songs = shown
         val heads = songs.indices.filter { it == 0 || songs[it - 1].videoId != songs[it].videoId }   // 各配信の先頭の行
-        val counts = songs.groupingBy { it.videoId }.eachCount()
+        if (heads.isEmpty()) return
+        val byStream = songs.groupBy { it.videoId }
+        // 今見えている配信（一覧の先頭に見えている行の配信）
+        val here = heads.indexOfLast { it <= list.firstVisiblePosition }.coerceAtLeast(0)
+        val d = android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
+
         val rows = object : BaseAdapter() {
             override fun getCount() = heads.size
             override fun getItem(p: Int) = songs[heads[p]]
             override fun getItemId(p: Int) = p.toLong()
             override fun getView(p: Int, cv: View?, parent: ViewGroup): View {
-                val v = (cv as? LinearLayout) ?: LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(dp(20), dp(9), dp(20), dp(9))
-                    addView(TextView(context).apply { textSize = 12f; setTextColor(dim) })
-                    addView(TextView(context).apply { textSize = 15f; setTextColor(fg); maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
-                }
+                val v = (cv as? LinearLayout) ?: newStreamRow()
                 val s = getItem(p)
-                (v.getChildAt(0) as TextView).text = "${s.date}　${counts[s.videoId]}曲"
-                (v.getChildAt(1) as TextView).text = s.streamTitle
+                val year = v.getChildAt(0) as TextView
+                year.visibility = if (p == 0 || getItem(p - 1).date.take(4) != s.date.take(4)) View.VISIBLE else View.GONE
+                year.text = "${s.date.take(4)}年"
+                val body = v.getChildAt(1) as LinearLayout
+                body.background = fill(if (p == here) nowBg else tone, 12, ripple = false).also {
+                    if (p == here) (it as android.graphics.drawable.GradientDrawable).setStroke(dp(1), accent)
+                }
+                val img = body.getChildAt(0) as ImageView
+                img.tag = s.videoId; img.setImageDrawable(null)
+                Art.loadSmall(s.videoId) { bmp -> if (img.tag == s.videoId) img.setImageBitmap(bmp) }
+                val t = body.getChildAt(1) as LinearLayout
+                val line = t.getChildAt(0) as LinearLayout
+                val inStream = byStream.getValue(s.videoId)
+                (line.getChildAt(0) as TextView).text = s.date.drop(5)
+                (line.getChildAt(1) as TextView).text = "${inStream.size}曲"
+                (t.getChildAt(1) as TextView).text = s.streamTitle
+                (t.getChildAt(2) as TextView).text = inStream.joinToString("・") { it.title }
                 return v
             }
         }
-        // 今見えている配信の位置から開く
-        val here = heads.indexOfLast { it <= list.firstVisiblePosition }.coerceAtLeast(0)
-        val d = dialog().setTitle("配信を選んで移動（${heads.size}）")
-            .setAdapter(rows) { _, p -> restoreAll = false; list.setSelection(heads[p]) }
-            .setNegativeButton("閉じる", null).show()
-        d.listView.setSelection(here)
+        val lv = ListView(this).apply {
+            adapter = rows; divider = null; clipToPadding = false
+            setOnItemClickListener { _, _, p, _ -> d.dismiss(); restoreAll = false; this@MainActivity.list.setSelection(heads[p]) }
+        }
+        val title = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(6), dp(10), 0, dp(6))
+            addView(TextView(context).apply { text = "配信を選ぶ"; textSize = 19f; setTypeface(typeface, Typeface.BOLD); setTextColor(fg) })
+            addView(TextView(context).apply { text = "${heads.size}配信"; textSize = 13f; setTextColor(dim); setPadding(dp(10), 0, 0, 0) },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(iconBtn().apply { setImageResource(R.drawable.ic_close); contentDescription = "閉じる"; setOnClickListener { d.dismiss() } })
+        }
+        val sheet = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                val r = dp(22).toFloat(); setColor(card); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+            }
+            setPadding(dp(12), dp(4), dp(12), 0)
+            addView(title); addView(lv, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            // 最後の行がナビゲーションバーに隠れないように
+            setOnApplyWindowInsetsListener { _, ins ->
+                lv.setPadding(0, 0, 0, ins.getInsets(android.view.WindowInsets.Type.systemBars()).bottom + dp(8)); ins
+            }
+        }
+        d.setContentView(sheet)
+        d.window?.apply {
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            setGravity(Gravity.BOTTOM)
+            setLayout(MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.86).toInt())
+            setWindowAnimations(android.R.style.Animation_InputMethod)   // 下から出す
+            attributes = attributes.apply { setFitInsetsTypes(0) }   // 画面の下端（ナビゲーションバーの裏）まで面を伸ばす
+        }
+        d.show()
+        lv.setSelection(here)
+    }
+
+    /** 配信選びの1行 = [年（変わる所だけ）] + [サムネ | 日付・曲数 / 題名 / 曲名] */
+    private fun newStreamRow() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(0, 0, 0, dp(6))
+        addView(TextView(context).apply { textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(accent); setPadding(dp(6), dp(6), 0, dp(6)); isClickable = true })
+        addView(LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(8), dp(10), dp(8))
+            addView(ImageView(context).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = fill(Color.parseColor("#3A3E46"), 8, ripple = false); clipToOutline = true
+            }, LinearLayout.LayoutParams(dp(112), dp(63)).apply { marginEnd = dp(10) })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(LinearLayout(context).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(TextView(context).apply { textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(dateFg) })
+                    addView(TextView(context).apply {
+                        textSize = 11f; setTextColor(streamFg); background = fill(Color.parseColor("#3A4A52"), 8, ripple = false); setPadding(dp(7), dp(1), dp(7), dp(1))
+                    }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) })
+                })
+                addView(TextView(context).apply { textSize = 13f; setTextColor(fg); maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
+                addView(TextView(context).apply { textSize = 11f; setTextColor(dim); maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        })
     }
 
     private fun enqueue(s: Song) {
@@ -663,7 +746,7 @@ class MainActivity : Activity() {
         // ランダムボタン: 補充が入なら強調色。プレイリストでは使わないので薄く
         shuffleBtn.imageTintList = ColorStateList.valueOf(if (Library.randomOn) accent else fg)
         shuffleBtn.alpha = if (mode == Mode.PLAYLIST || mode == Mode.PLAYLISTS) 0.3f else 1f
-        playPause.setImageResource(if (Seq.active && Seq.playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
+        playPause.setImageResource(if (Seq.active && Seq.playing) R.drawable.ic_pause else R.drawable.ic_play)
         prevView.text = Seq.prevSong?.let { "‹ ${it.title}" } ?: ""
         nextView.text = Seq.nextSong?.let { "${it.title} ›" } ?: ""
         tickProgress()
@@ -703,7 +786,30 @@ class MainActivity : Activity() {
     }
 
     private fun btn(t: String, f: () -> Unit) = Button(this).apply {
-        text = t; isAllCaps = false; setOnClickListener { f() }
+        text = t; isAllCaps = false; textSize = 14f; setTextColor(fg)
+        background = fill(tone, 12); stateListAnimator = null
+        minHeight = 0; minimumHeight = 0; setPadding(dp(14), dp(10), dp(14), dp(10))
+        layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(6) }
+        setOnClickListener { f() }
+    }
+
+    // ---- 見た目の部品: 押せる所には塗りを付ける。オレンジの塗りは主な操作と選択中だけ ----
+
+    /** 角の丸い塗り。ripple = 押した時の反応を付ける */
+    private fun fill(color: Int, radius: Int, ripple: Boolean = true): android.graphics.drawable.Drawable {
+        val g = android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat() }
+        return if (ripple) android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(Color.parseColor("#40FFFFFF")), g, null) else g
+    }
+
+    private fun icon(res: Int, color: Int) = ImageView(this).apply { setImageResource(res); imageTintList = ColorStateList.valueOf(color) }
+
+    /** 曲の行などに置く小さな絵のボタン */
+    private fun iconBtn() = ImageView(this).apply {
+        isFocusable = false   // 行のタップを奪わない
+        imageTintList = ColorStateList.valueOf(fg)
+        background = fill(tone, 12)
+        setPadding(dp(9), dp(8), dp(9), dp(8))
+        layoutParams = LinearLayout.LayoutParams(dp(40), dp(38)).apply { marginStart = dp(8) }
     }
 
     // ================= 一覧の行 =================
@@ -721,13 +827,18 @@ class MainActivity : Activity() {
         /** プレイリスト一覧の行（先頭は「新しいプレイリスト」） */
         private fun plRow(p: Int, cv: View?): View {
             val v = (cv as? LinearLayout) ?: LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(8), dp(12), dp(8), dp(12))
-                addView(TextView(context).apply { textSize = 17f; setTextColor(fg) })
-                addView(TextView(context).apply { textSize = 12f; setTextColor(dim) })
+                setPadding(0, 0, 0, dp(6))
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = fill(tone, 12, ripple = false)
+                    setPadding(dp(14), dp(11), dp(14), dp(11))
+                    addView(TextView(context).apply { textSize = 16f; setTextColor(fg) })
+                    addView(TextView(context).apply { textSize = 12f; setTextColor(dim) })
+                }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             }
-            val t = v.getChildAt(0) as TextView
-            val sub = v.getChildAt(1) as TextView
+            val box = v.getChildAt(0) as LinearLayout
+            val t = box.getChildAt(0) as TextView
+            val sub = box.getChildAt(1) as TextView
             if (p == 0) {
                 t.text = "＋ 新しいプレイリスト"; t.setTextColor(accent)
                 sub.text = if (Library.playlists.isEmpty()) "全曲の行のボタンからも作れます" else "長押しで名前変更・削除"
@@ -744,20 +855,20 @@ class MainActivity : Activity() {
             val v = (cv as? LinearLayout) ?: LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(TextView(context).apply {
-                    textSize = 12f; setTextColor(streamFg); setBackgroundColor(streamBg)
-                    setPadding(dp(8), dp(6), dp(8), dp(6)); maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+                    textSize = 13f; setTextColor(streamFg); background = fill(streamBg, 8, ripple = false)
+                    setPadding(dp(10), dp(6), dp(10), dp(6)); maxLines = 1; ellipsize = TextUtils.TruncateAt.END
                     isClickable = true  // 見出しのタップでは再生しない
-                })
+                }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(4); bottomMargin = dp(2) })
                 addView(LinearLayout(context).apply {
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(8), dp(4), 0, dp(4))
+                    setPadding(dp(10), dp(5), dp(4), dp(5))
                     addView(LinearLayout(context).apply {
                         orientation = LinearLayout.VERTICAL
                         layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
                         addView(TextView(context).apply { textSize = 16f })
                         addView(TextView(context).apply { textSize = 12f; setTextColor(dim) })
                     })
-                    addView(rowBtn()); addView(rowBtn())
+                    addView(iconBtn()); addView(iconBtn())
                     // 並べ替えのつまみ（キュー・プレイリストのみ）
                     addView(TextView(context).apply {
                         text = "≡"; textSize = 22f; setTextColor(dim); gravity = Gravity.CENTER
@@ -771,7 +882,10 @@ class MainActivity : Activity() {
             val head = v.getChildAt(0) as TextView
             val first = p == 0 || shown[p - 1].videoId != s.videoId
             head.visibility = if (first) View.VISIBLE else View.GONE
-            if (first) head.text = "${s.date}　${s.streamTitle}"
+            if (first) head.text = android.text.SpannableString("${s.date}　${s.streamTitle}").apply {
+                setSpan(android.text.style.ForegroundColorSpan(dateFg), 0, s.date.length, 0)
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, s.date.length, 0)
+            }
             val body = v.getChildAt(1) as LinearLayout
             val texts = body.getChildAt(0) as LinearLayout
             val cur = Seq.current
@@ -783,8 +897,9 @@ class MainActivity : Activity() {
                 setTextColor(if (playing) accent else fg)
             }
             (texts.getChildAt(1) as TextView).text = if (nowQ) "▶ 再生中　${s.artist}" else s.artist
-            val b1 = body.getChildAt(1) as TextView
-            val b2 = body.getChildAt(2) as TextView
+            body.background = if (playing) fill(nowBg, 10, ripple = false) else null
+            val b1 = body.getChildAt(1) as ImageView
+            val b2 = body.getChildAt(2) as ImageView
             val handle = body.getChildAt(3) as TextView
             handle.visibility = if (canDrag() && !nowQ) View.VISIBLE else View.GONE
             handle.setOnTouchListener { _, e ->
@@ -793,17 +908,17 @@ class MainActivity : Activity() {
             }
             when (mode) {
                 Mode.ALL -> {
-                    b1.set("C+", "キューに追加", true) { enqueue(s) }
-                    b2.set("L+", "プレイリストに追加", true) { addToPlaylist(s) }
+                    b1.set(R.drawable.ic_queue_add, "キューに追加", true) { enqueue(s) }
+                    b2.set(R.drawable.ic_heart, "プレイリストに追加", true) { addToPlaylist(s) }
                 }
                 Mode.QUEUE -> {
                     b1.visibility = View.GONE
-                    b2.set("✕", "キューから外す", !nowQ) { Library.dequeueAt(p) }
+                    b2.set(R.drawable.ic_close, "キューから外す", !nowQ) { Library.dequeueAt(p) }
                 }
                 else -> {
                     val pl = openPl
-                    b1.set("C+", "キューに追加", true) { enqueue(s) }
-                    b2.set("✕", "プレイリストから外す", true) {
+                    b1.set(R.drawable.ic_queue_add, "キューに追加", true) { enqueue(s) }
+                    b2.set(R.drawable.ic_close, "プレイリストから外す", true) {
                         if (pl != null) Library.remove(pl, s)
                     }
                 }
@@ -811,20 +926,9 @@ class MainActivity : Activity() {
             return v
         }
 
-        /** 行の右の小さな文字ボタン（C+ = キューに追加 / L+ = プレイリストに追加） */
-        private fun rowBtn() = TextView(this@MainActivity).apply {
-            isFocusable = false   // 行のタップを奪わない
-            gravity = Gravity.CENTER
-            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(dim)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(6).toFloat(); setStroke(dp(1), dim)
-            }
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(32)).apply { setMargins(dp(6), 0, dp(6), 0) }
-        }
-
-        private fun TextView.set(label: String, desc: String, enabled: Boolean, f: () -> Unit) {
+        private fun ImageView.set(icon: Int, desc: String, enabled: Boolean, f: () -> Unit) {
             visibility = if (enabled) View.VISIBLE else View.INVISIBLE
-            text = label; contentDescription = desc
+            setImageResource(icon); contentDescription = desc
             setOnClickListener { f() }
         }
     }
