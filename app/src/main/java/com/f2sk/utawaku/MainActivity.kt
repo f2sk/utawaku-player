@@ -64,6 +64,7 @@ class MainActivity : Activity() {
     private lateinit var overlay: Button
     private lateinit var access: Button
     private lateinit var count: TextView
+    private lateinit var jumpBtn: TextView
     private lateinit var searchRow: LinearLayout
     private lateinit var tabs: List<TextView>
     private lateinit var bar: LinearLayout
@@ -172,7 +173,10 @@ class MainActivity : Activity() {
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
             setOnEditorActionListener { _, _, _ -> hideKeyboard(); true }
             addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) { query = s.toString(); refill() }
+                override fun afterTextChanged(s: Editable?) {
+                    query = s.toString(); restoreAll = false; refill()
+                    list.setSelection(0)   // 結果は先頭（新しい配信）から見せる
+                }
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             })
@@ -181,6 +185,18 @@ class MainActivity : Activity() {
         searchRow.addView(search)
         count = TextView(this).apply { setTextColor(dim); textSize = 12f; setPadding(dp(8), 0, 0, 0) }
         searchRow.addView(count)
+        // 配信の一覧から選んで、その配信の先頭へ移動する（全曲タブのみ）
+        jumpBtn = TextView(this).apply {
+            text = "配信"; contentDescription = "配信を選んで移動"
+            gravity = Gravity.CENTER
+            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(dim)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(6).toFloat(); setStroke(dp(1), dim)
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(36)).apply { marginStart = dp(8) }
+            setOnClickListener { pickStream() }
+        }
+        searchRow.addView(jumpBtn)
 
         // ---- 今の曲: ジャケット（タップで原曲ジャケ⇔配信サムネ）＋曲名（タップで YTM の再生画面へ）----
         val header = LinearLayout(this).apply {
@@ -324,6 +340,7 @@ class MainActivity : Activity() {
         }
         searchRow.visibility = if (mode == Mode.ALL || mode == Mode.PLAYLIST) View.VISIBLE else View.GONE
         count.text = "${shown.size}曲"
+        jumpBtn.visibility = if (mode == Mode.ALL && shown.isNotEmpty()) View.VISIBLE else View.GONE
         // 数には再生中の曲（キューの先頭に残している）を含めない
         val waiting = Library.queue.size - if (Seq.headIsCurrent) 1 else 0
         tabs[1].text = if (waiting <= 0) "キュー" else "キュー ($waiting)"
@@ -468,6 +485,37 @@ class MainActivity : Activity() {
                 }
             else -> {}
         }
+    }
+
+    /** 配信の一覧（日付・曲数・題名）を出し、選んだ配信の先頭の曲へ移動する。絞り込み中は、その結果に含まれる配信だけ */
+    private fun pickStream() {
+        hideKeyboard()
+        val songs = shown
+        val heads = songs.indices.filter { it == 0 || songs[it - 1].videoId != songs[it].videoId }   // 各配信の先頭の行
+        val counts = songs.groupingBy { it.videoId }.eachCount()
+        val rows = object : BaseAdapter() {
+            override fun getCount() = heads.size
+            override fun getItem(p: Int) = songs[heads[p]]
+            override fun getItemId(p: Int) = p.toLong()
+            override fun getView(p: Int, cv: View?, parent: ViewGroup): View {
+                val v = (cv as? LinearLayout) ?: LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(20), dp(9), dp(20), dp(9))
+                    addView(TextView(context).apply { textSize = 12f; setTextColor(dim) })
+                    addView(TextView(context).apply { textSize = 15f; setTextColor(fg); maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
+                }
+                val s = getItem(p)
+                (v.getChildAt(0) as TextView).text = "${s.date}　${counts[s.videoId]}曲"
+                (v.getChildAt(1) as TextView).text = s.streamTitle
+                return v
+            }
+        }
+        // 今見えている配信の位置から開く
+        val here = heads.indexOfLast { it <= list.firstVisiblePosition }.coerceAtLeast(0)
+        val d = dialog().setTitle("配信を選んで移動（${heads.size}）")
+            .setAdapter(rows) { _, p -> restoreAll = false; list.setSelection(heads[p]) }
+            .setNegativeButton("閉じる", null).show()
+        d.listView.setSelection(here)
     }
 
     private fun enqueue(s: Song) {
