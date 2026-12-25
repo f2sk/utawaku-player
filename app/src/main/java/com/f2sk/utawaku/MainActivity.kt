@@ -528,13 +528,7 @@ class MainActivity : Activity() {
         val here = heads.indexOfLast { it <= list.firstVisiblePosition }.coerceAtLeast(0)
         val d = android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
 
-        // 高速スクロールの間に出す年月（"2026/10"）と、その月の最初の行
-        val months = heads.map { songs[it].date.take(7) }
-        val monthList = months.distinct()
-        val rows = object : BaseAdapter(), android.widget.SectionIndexer {
-            override fun getSections(): Array<Any> = monthList.toTypedArray()
-            override fun getPositionForSection(i: Int) = months.indexOf(monthList[i.coerceIn(monthList.indices)])
-            override fun getSectionForPosition(p: Int) = monthList.indexOf(months[p.coerceIn(months.indices)])
+        val rows = object : BaseAdapter() {
             override fun getCount() = heads.size
             override fun getItem(p: Int) = songs[heads[p]]
             override fun getItemId(p: Int) = p.toLong()
@@ -561,13 +555,12 @@ class MainActivity : Activity() {
                 return v
             }
         }
-        val lv = ListView(android.view.ContextThemeWrapper(this, R.style.FastScroll)).apply {
+        val lv = ListView(this).apply {
             adapter = rows; divider = null; clipToPadding = false
-            // 右端のつまみで一気に動かせるようにする（行の右端には押す物が無いので誤操作にならない）
-            isFastScrollEnabled = true; isFastScrollAlwaysVisible = true
-            scrollBarStyle = View.SCROLLBARS_INSIDE_INSET   // つまみの分だけ行を狭める
             setOnItemClickListener { _, _, p, _ -> d.dismiss(); restoreAll = false; this@MainActivity.list.setSelection(heads[p]) }
         }
+        // 右端のつまみで一気に動かせるようにする（動かしている間は年月を出す）
+        val scroller = FastScrollFrame(this, lv, accent, onAccent) { p -> songs[heads[p]].date.take(7) }
         val title = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL; setPadding(dp(6), dp(10), 0, dp(6))
             addView(TextView(context).apply { text = "配信を選ぶ"; textSize = 19f; setTypeface(typeface, Typeface.BOLD); setTextColor(fg) })
@@ -580,11 +573,11 @@ class MainActivity : Activity() {
             background = android.graphics.drawable.GradientDrawable().apply {
                 val r = dp(22).toFloat(); setColor(card); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
             }
-            setPadding(dp(12), dp(4), dp(12), 0)
-            addView(title); addView(lv, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            setPadding(dp(12), dp(4), dp(4), 0)
+            addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { marginEnd = dp(8) }); addView(scroller, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             // 最後の行がナビゲーションバーに隠れないように
             setOnApplyWindowInsetsListener { _, ins ->
-                lv.setPadding(0, 0, 0, ins.getInsets(android.view.WindowInsets.Type.systemBars()).bottom + dp(8)); ins
+                lv.setPadding(0, 0, dp(9), ins.getInsets(android.view.WindowInsets.Type.systemBars()).bottom + dp(8)); ins
             }
         }
         d.setContentView(sheet)
