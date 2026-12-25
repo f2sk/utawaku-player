@@ -56,9 +56,11 @@ object Art {
     private val smallCache = LruCache<String, Bitmap>(100)
     private val smallPool = Executors.newFixedThreadPool(3)
 
-    fun loadSmall(videoId: String, cb: (Bitmap?) -> Unit) {
+    /** wanted: 順番が来た時にまだ要るか（高速スクロールで通り過ぎた行の分は読まない） */
+    fun loadSmall(videoId: String, wanted: () -> Boolean, cb: (Bitmap?) -> Unit) {
         smallCache.get(videoId)?.let { cb(it); return }
         smallPool.execute {
+            if (!wanted()) return@execute
             val bmp = runCatching {
                 URL("https://i.ytimg.com/vi/$videoId/mqdefault.jpg").openStream().use {
                     BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 })

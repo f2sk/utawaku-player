@@ -528,7 +528,13 @@ class MainActivity : Activity() {
         val here = heads.indexOfLast { it <= list.firstVisiblePosition }.coerceAtLeast(0)
         val d = android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
 
-        val rows = object : BaseAdapter() {
+        // 高速スクロールの間に出す年月（"2026/10"）と、その月の最初の行
+        val months = heads.map { songs[it].date.take(7) }
+        val monthList = months.distinct()
+        val rows = object : BaseAdapter(), android.widget.SectionIndexer {
+            override fun getSections(): Array<Any> = monthList.toTypedArray()
+            override fun getPositionForSection(i: Int) = months.indexOf(monthList[i.coerceIn(monthList.indices)])
+            override fun getSectionForPosition(p: Int) = monthList.indexOf(months[p.coerceIn(months.indices)])
             override fun getCount() = heads.size
             override fun getItem(p: Int) = songs[heads[p]]
             override fun getItemId(p: Int) = p.toLong()
@@ -544,7 +550,7 @@ class MainActivity : Activity() {
                 }
                 val img = body.getChildAt(0) as ImageView
                 img.tag = s.videoId; img.setImageDrawable(null)
-                Art.loadSmall(s.videoId) { bmp -> if (img.tag == s.videoId) img.setImageBitmap(bmp) }
+                Art.loadSmall(s.videoId, { img.tag == s.videoId }) { bmp -> if (img.tag == s.videoId) img.setImageBitmap(bmp) }
                 val t = body.getChildAt(1) as LinearLayout
                 val line = t.getChildAt(0) as LinearLayout
                 val inStream = byStream.getValue(s.videoId)
@@ -555,8 +561,11 @@ class MainActivity : Activity() {
                 return v
             }
         }
-        val lv = ListView(this).apply {
+        val lv = ListView(android.view.ContextThemeWrapper(this, R.style.FastScroll)).apply {
             adapter = rows; divider = null; clipToPadding = false
+            // 右端のつまみで一気に動かせるようにする（行の右端には押す物が無いので誤操作にならない）
+            isFastScrollEnabled = true; isFastScrollAlwaysVisible = true
+            scrollBarStyle = View.SCROLLBARS_INSIDE_INSET   // つまみの分だけ行を狭める
             setOnItemClickListener { _, _, p, _ -> d.dismiss(); restoreAll = false; this@MainActivity.list.setSelection(heads[p]) }
         }
         val title = LinearLayout(this).apply {

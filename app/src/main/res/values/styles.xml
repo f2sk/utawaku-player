@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 配信選びの高速スクロール（つまみと、動かす間に出る年月）の色 -->
+    <style name="FastScroll">
+        <item name="android:colorAccent">#FFB74D</item>
+        <item name="android:colorControlActivated">#FFB74D</item>
+        <item name="android:colorControlNormal">#8A8F99</item>
+        <item name="android:fastScrollTextColor">#231500</item>
+    </style>
+</resources>
