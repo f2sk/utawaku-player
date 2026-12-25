@@ -20,6 +20,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -65,6 +66,8 @@ class MainActivity : Activity() {
     private lateinit var access: Button
     private lateinit var count: TextView
     private lateinit var jumpBtn: TextView
+    private lateinit var infoBtn: TextView
+    private lateinit var updateDot: View
     private lateinit var searchRow: LinearLayout
     private lateinit var tabs: List<TextView>
     private lateinit var bar: LinearLayout
@@ -80,6 +83,7 @@ class MainActivity : Activity() {
         L.d("起動 アプリ版 ${appVersion()}")
         Songs.load(this)
         DataUpdate.check(this)
+        AppUpdate.check(this) { runOnUiThread { showUpdateDot() } }
         Library.load(this)
         Art.init(this)
         Seq.attach(this)
@@ -123,11 +127,22 @@ class MainActivity : Activity() {
             }.also { tabRow.addView(it) }
         }
         // 右端の「i」: このアプリについて（出典・非公式の明記・無保証）
-        tabRow.addView(TextView(this).apply {
+        // アプリの新しい版があるときは、右上に小さな点を付ける
+        infoBtn = TextView(this).apply {
             text = "ⓘ"; textSize = 18f; setTextColor(dim); gravity = Gravity.CENTER
             setPadding(dp(14), dp(10), dp(8), dp(10))
             setOnClickListener { about() }
+        }
+        updateDot = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(accent)
+            }
+        }
+        tabRow.addView(FrameLayout(this).apply {
+            addView(infoBtn)
+            addView(updateDot, FrameLayout.LayoutParams(dp(8), dp(8), Gravity.TOP or Gravity.END).apply { topMargin = dp(8); marginEnd = dp(4) })
         })
+        showUpdateDot()
         root.addView(tabRow)
 
         // ---- 一覧の上の帯（キュー: 件数＋クリア / プレイリスト詳細: 戻る＋名前）----
@@ -549,6 +564,12 @@ class MainActivity : Activity() {
     private fun appVersion(): String =
         try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
+    private fun showUpdateDot() {
+        val v = AppUpdate.newer(this, appVersion())
+        updateDot.visibility = if (v != null) View.VISIBLE else View.GONE
+        infoBtn.contentDescription = if (v != null) "このアプリについて（新しい版があります）" else "このアプリについて"
+    }
+
     private fun about() {
         val t = TextView(this).apply {
             text = getString(R.string.about_text).replace("{version}", "${appVersion()}（曲データ ${Songs.version}）")
@@ -557,8 +578,20 @@ class MainActivity : Activity() {
         // 「mzstatic.com」等の地の文までリンクにしないよう、https:// で始まる部分だけリンクにする
         android.text.util.Linkify.addLinks(t, java.util.regex.Pattern.compile("https?://[\\w./%#?=&-]+"), null)
         t.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        AppUpdate.newer(this, appVersion())?.let { v ->
+            box.addView(TextView(this).apply {
+                text = "新しい版 $v があります ›\nタップでダウンロードのページを開く"
+                setTextColor(accent); textSize = 15f; setPadding(dp(20), dp(14), dp(20), dp(6))
+                setOnClickListener {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(AppUpdate.PAGE))) }
+                    catch (e: android.content.ActivityNotFoundException) { toast("ブラウザが見つかりません") }
+                }
+            })
+        }
+        box.addView(t)
         dialog().setTitle("このアプリについて")
-            .setView(android.widget.ScrollView(this).apply { addView(t) })
+            .setView(android.widget.ScrollView(this).apply { addView(box) })
             .setPositiveButton("閉じる", null).show()
     }
 
@@ -594,6 +627,8 @@ class MainActivity : Activity() {
             "survey" -> Seq.survey()
             // 試験用: 曲データの更新を今すぐ取りに行く（url で取得先を差し替え可）
             "fetch" -> DataUpdate.check(this, force = true, url = i.getStringExtra("url") ?: DataUpdate.URL_DEFAULT)
+            // 試験用: アプリの新しい版を今すぐ確かめる（url で問い合わせ先を差し替え可）
+            "appupdate" -> AppUpdate.check(this, force = true, url = i.getStringExtra("url") ?: AppUpdate.API_DEFAULT) { runOnUiThread { showUpdateDot() } }
             "play" -> {
                 Seq.play(Songs.all, i.getIntExtra("i", 0), this, test = i.getIntExtra("test", -1).takeIf { it > 0 })
             }
