@@ -54,6 +54,7 @@ class MainActivity : Activity() {
     private lateinit var nowSub: TextView
     private lateinit var nowStream: TextView
     private lateinit var nowAdd: View
+    private lateinit var keepBtn: ImageView
     private lateinit var artView: ImageView
     private lateinit var seek: SeekBar
     private lateinit var elapsed: TextView
@@ -258,7 +259,20 @@ class MainActivity : Activity() {
             setImageResource(R.drawable.ic_heart); contentDescription = "今の曲をプレイリストに追加"
             setOnClickListener { Seq.current?.let { addToPlaylist(it) } }
         }
-        header.addView(nowAdd)
+        // 画面をつけたままにする切り替え（曲名をいつでも見られるように）
+        keepBtn = iconBtn().apply {
+            setImageResource(R.drawable.ic_screen_on)
+            setOnClickListener {
+                keepOn = !keepOn
+                toast(if (keepOn) "再生中は画面をつけたままにします" else "画面は自動で消えます")
+                showKeepOn()
+            }
+        }
+        header.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(nowAdd)
+            addView(keepBtn, LinearLayout.LayoutParams(dp(40), dp(38)).apply { marginStart = dp(8); topMargin = dp(6) })
+        })
 
         // ---- 曲の中の位置（ドラッグでその曲の中を移動）----
         seek = SeekBar(this).apply {
@@ -749,10 +763,26 @@ class MainActivity : Activity() {
         shuffleBtn.imageTintList = ColorStateList.valueOf(if (Library.randomOn) accent else fg)
         shuffleBtn.alpha = if (mode == Mode.PLAYLIST || mode == Mode.PLAYLISTS) 0.3f else 1f
         playPause.setImageResource(if (Seq.active && Seq.playing) R.drawable.ic_pause else R.drawable.ic_play)
+        showKeepOn()
         prevView.text = Seq.prevSong?.let { "‹ ${it.title}" } ?: ""
         nextView.text = Seq.nextSong?.let { "${it.title} ›" } ?: ""
         tickProgress()
         refill()
+    }
+
+    /** 画面をつけたままにする設定（次に開いた時も覚えている） */
+    private var keepOn: Boolean
+        get() = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("keepOn", false)
+        set(v) = getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("keepOn", v).apply()
+
+    /** ボタンの見た目と、実際の画面オン保持を合わせる。保持するのはこの画面を表示して再生している間だけ */
+    private fun showKeepOn() {
+        val on = keepOn
+        keepBtn.background = fill(if (on) accent else tone, 12)
+        keepBtn.imageTintList = ColorStateList.valueOf(if (on) onAccent else fg)
+        keepBtn.contentDescription = if (on) "画面をつけたままにする: オン" else "画面をつけたままにする: オフ"
+        val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (on && Seq.active && Seq.playing) window.addFlags(flag) else window.clearFlags(flag)
     }
 
     /** シークバーと時刻表示（再生中は 0.5 秒ごと） */

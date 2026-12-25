@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 画面をつけたままにする（太陽） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M16.500,12a4.500,4.500 0 1,1 -9,0a4.500,4.500 0 1,1 9,0" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round"
+        android:pathData="M12,2.200V4.200 M12,19.800V21.800 M2.200,12H4.200 M19.800,12H21.800 M5.070,5.070L6.480,6.480 M17.520,17.520L18.930,18.930 M5.070,18.930L6.480,17.520 M17.520,6.480L18.930,5.070" />
+</vector>
