@@ -85,12 +85,10 @@ class AutoService : MediaBrowserService() {
         if (Library.randomOn) Library.stopRandom() else Library.startRandom(Songs.all.map { it.key })
     }
 
-    private fun favorite() = Library.playlists.firstOrNull { it.name == FAVORITE }
-
-    /** ハート: 今の曲を「お気に入り」に入れる（無ければ作る）。車ではリストを選ばせず、押し間違いで消えないよう外す操作もしない */
+    /** ハート: 今の曲を「お気に入り」に入れる。車ではリストを選ばせず、押し間違いで消えないよう外す操作もしない */
     private fun addToFavorite() {
         val s = Seq.current ?: return
-        val added = Library.add(favorite() ?: Library.create(FAVORITE), s)
+        val added = Library.add(Library.favorite, s)
         L.d("Auto: お気に入り ${s.title} ${if (added) "追加" else "既にある"}")
     }
 
@@ -218,7 +216,7 @@ class AutoService : MediaBrowserService() {
             PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_PLAY_FROM_MEDIA_ID)
         .setState(st, pos, speed)
         .apply {
-            val inFav = Seq.current?.let { s -> favorite()?.keys?.contains(s.key) } == true
+            val inFav = Seq.current?.let { s -> s.key in Library.favorite.keys } == true
             addCustomAction(PlaybackState.CustomAction.Builder(HEART,
                 if (inFav) "お気に入りに追加済み" else "お気に入りに追加",
                 if (inFav) R.drawable.ic_heart else R.drawable.ic_heart_outline).build())
@@ -233,8 +231,6 @@ class AutoService : MediaBrowserService() {
         const val RECLAIM_MS = 400L
         const val RANDOM = "random"
         const val HEART = "heart"
-        /** ハートの追加先のプレイリスト名 */
-        const val FAVORITE = "お気に入り"
     }
 
     /**

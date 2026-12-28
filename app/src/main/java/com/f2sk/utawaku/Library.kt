@@ -15,7 +15,12 @@ class Playlist(var name: String, val keys: MutableList<String>) {
  * 変更したら save() → Seq.changed() で画面・通知に知らせる。
  */
 object Library {
+    /** 先頭は必ず「お気に入り」（load で保証する） */
     val playlists = mutableListOf<Playlist>()
+    /** 最初からあるリストの名前。車の画面のハートの追加先になるので、名前の変更・削除はできない */
+    const val FAVORITE = "お気に入り"
+    val favorite: Playlist get() = playlists[0]
+    fun isFavorite(p: Playlist) = p === playlists.firstOrNull()
     val queue = mutableListOf<Song>()
     private var file: File? = null
 
@@ -31,7 +36,20 @@ object Library {
         if (file != null) return
         file = File(ctx.filesDir, "library.json")
         val f = file!!
-        if (!f.exists()) return
+        if (f.exists()) read(f)
+        ensureFavorite()
+    }
+
+    /**
+     * 「お気に入り」を先頭に置く。利用者が前から作っていた同じ名前のリストがあれば、曲も順番もそのまま使う
+     * （2つ以上あれば一番上のもの。残りは普通のリストとして残す）。無ければ空で作る
+     */
+    private fun ensureFavorite() {
+        val i = playlists.indexOfFirst { it.name.trim() == FAVORITE }
+        playlists.add(0, if (i >= 0) playlists.removeAt(i) else Playlist(FAVORITE, mutableListOf()))
+    }
+
+    private fun read(f: File) {
         runCatching {
             val o = JSONObject(f.readText())
             val pls = o.optJSONArray("playlists") ?: JSONArray()
@@ -123,8 +141,9 @@ object Library {
         p.keys += s.key; save(); return true
     }
     fun remove(p: Playlist, s: Song) { if (p.keys.remove(s.key)) save() }
-    fun rename(p: Playlist, name: String) { p.name = name; save() }
-    fun delete(p: Playlist) { playlists -= p; save() }
+    fun rename(p: Playlist, name: String) { if (!isFavorite(p)) { p.name = name; save() } }
+    fun delete(p: Playlist) { if (!isFavorite(p)) { playlists -= p; save() } }
+    fun clear(p: Playlist) { p.keys.clear(); save() }
 
     // ---- 並べ替え（ドラッグ中はメモリ上だけ動かし、指を離したら commit() で保存する）----
     fun moveInQueue(from: Int, to: Int) {
