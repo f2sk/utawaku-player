@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic UI','Meiryo',sans-serif">
   <!-- システム構成図: 歌枠プレイヤー（上段）→ インターフェース（中段）→ 制御・利用するシステム（下段）。
        3段とも同じ幅。列は「曲送り／MediaController／YTM・YouTube」と「曲データ／HTTPS／画像サーバー・公開リポジトリ」でそろえる。
-       右下は曲データの更新（Holodex → GitHub Actions → 公開リポジトリ） -->
+       右下は曲データの更新（Holodex → GitHub Actions → 公開リポジトリ）。
+       右上は Android Auto（車から歌枠プレイヤーを操作する側なので、実線の矢印が歌枠プレイヤーへ向く） -->
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
@@ -17,6 +18,20 @@
   <text x="265" y="89" text-anchor="middle" font-size="16" fill="#222">再生位置の監視・曲送り</text>
   <rect x="510" y="54" width="250" height="58" rx="6" fill="#fff" stroke="#c2185b"/>
   <text x="635" y="89" text-anchor="middle" font-size="15" fill="#222">曲データ・キュー・プレイリスト</text>
+
+  <!-- 右上: Android Auto（車の画面） -->
+  <rect x="864" y="20" width="156" height="132" rx="10" fill="#f4effb" stroke="#7650b0" stroke-width="2"/>
+  <text x="878" y="42" font-size="15" font-weight="bold" fill="#7650b0">Android Auto</text>
+  <rect x="876" y="54" width="132" height="54" rx="6" fill="#fff" stroke="#7650b0"/>
+  <text x="942" y="77" text-anchor="middle" font-size="14" fill="#222">車の画面</text>
+  <text x="942" y="97" text-anchor="middle" font-size="14" fill="#222">ハンドルのボタン</text>
+  <text x="942" y="126" text-anchor="middle" font-size="11" fill="#555">MediaSession</text>
+  <text x="942" y="142" text-anchor="middle" font-size="11" fill="#555">MediaBrowserService</text>
+  <line x1="864" y1="68" x2="783" y2="68" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="824" y="60" text-anchor="middle" font-size="12" fill="#222">操作</text>
+  <line x1="780" y1="94" x2="861" y2="94" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="822" y="112" text-anchor="middle" font-size="12" fill="#222">曲名・画像</text>
+  <text x="822" y="128" text-anchor="middle" font-size="12" fill="#222">一覧</text>
 
   <!-- 中段: インターフェース -->
   <rect x="20" y="236" width="760" height="110" rx="10" fill="#eef3fb" stroke="#3f6fb5" stroke-width="2"/>
@@ -82,7 +97,7 @@
   <!-- 右: 曲データの更新（クラウド） -->
   <rect x="800" y="350" width="220" height="220" rx="10" fill="#f3f3f3" stroke="#777" stroke-width="2"/>
   <text x="814" y="372" font-size="15" font-weight="bold" fill="#555">曲データの更新</text>
-  <text x="814" y="390" font-size="12" fill="#777">（クラウド・1日1回）</text>
+  <text x="814" y="390" font-size="12" fill="#777">（クラウド・1日2回）</text>
   <rect x="830" y="402" width="175" height="34" rx="6" fill="#fff" stroke="#777"/>
   <text x="917" y="425" text-anchor="middle" font-size="15" fill="#222">Holodex API</text>
   <line x1="917" y1="436" x2="917" y2="490" stroke="#444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>

@@ -39,7 +39,7 @@
 
 ## システム構成
 
-<img src="docs/img/system.svg" width="100%" alt="システム構成図: 歌枠プレイヤー（再生位置の監視・曲送り／曲データ・キュー・プレイリスト）が、Android 標準のインターフェース（MediaController／HTTPS）を通して、YouTube Music アプリ・YouTube アプリ・画像サーバー・公開リポジトリを制御・利用する。曲データは GitHub Actions が1日1回 Holodex API から作って公開リポジトリにコミットし、アプリが取りに行く">
+<img src="docs/img/system.svg" width="100%" alt="システム構成図: 歌枠プレイヤー（再生位置の監視・曲送り／曲データ・キュー・プレイリスト）が、Android 標準のインターフェース（MediaController／HTTPS）を通して、YouTube Music アプリ・YouTube アプリ・画像サーバー・公開リポジトリを制御・利用する。車の画面（Android Auto）からの操作は歌枠プレイヤーが受け取り、曲名・画像・一覧を返す。曲データは GitHub Actions が1日2回 Holodex API から作って公開リポジトリにコミットし、アプリが取りに行く">
 
 ## 機能
 
@@ -78,7 +78,7 @@
 | 3. 新しい歌枠の候補を探す | `tools/check_new_streams.py` | Holodex に曲が登録されているのに `streams.txt` にも `data/excluded.txt`（入れない動画）にも無い動画を書き出す |
 
 - 対象は奏さんのチャンネルの歌枠のみ（メンバー限定・MV／歌ってみた・歌枠でない配信は入れない）。歌区間の登録・修正は Holodex 側で行う。
-- 手順1〜3は GitHub Actions（`.github/workflows/update-songs.yml`）が1日1回行い、`songs.json` が変われば自動でコミットする。
+- 手順1〜3は GitHub Actions（`.github/workflows/update-songs.yml`）が1日2回（0時と12時）行い、`songs.json` が変われば自動でコミットする。
   新しい歌枠の候補は Issue「新しい歌枠の候補」に出るので、人が確かめて `streams.txt` か `excluded.txt` に振り分ける。
 - アプリは起動時（1日1回ほど）にこのリポジトリの `songs.json` を取りに来て、新しければ次の起動から使う。取れない時は前回取得分か同梱分を使う。
 - アイコンの形は `tools/make_icon.py` で生成（設定資料のヘアリボン＋波形クリップを八分音符に見立てたもの）。
