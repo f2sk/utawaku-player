@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:networkSecurityConfig="@xml/network_security_config" />
+    <application android:networkSecurityConfig="@xml/network_security_config">
+        <!-- 車の画面の代わりに AutoService へつなぐ試験用（開発版だけに入る） -->
+        <activity android:name=".AutoTestActivity" android:exported="true" android:launchMode="singleTask"
+            android:taskAffinity="com.f2sk.utawaku.autotest" />
+    </application>
 </manifest>
