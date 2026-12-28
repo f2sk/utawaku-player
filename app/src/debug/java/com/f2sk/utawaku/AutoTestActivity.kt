@@ -11,7 +11,7 @@ import android.os.Bundle
 
 /**
  * Android Auto の代わりに AutoService へつなぎ、車の画面に出る内容を log.txt に書く試験用画面（開発版のみ）。
- *   am start -n com.f2sk.utawaku.debug/com.f2sk.utawaku.AutoTestActivity --es do play|pause|next|prev|select|seek|random|browse [--es id 一覧や曲のID] [--el ms 位置] [--el wait 送るまでのms]
+ *   am start -n com.f2sk.utawaku.debug/com.f2sk.utawaku.AutoTestActivity --es do play|pause|next|prev|select|seek|random|heart|browse [--es id 一覧や曲のID] [--el ms 位置] [--el wait 送るまでのms]
  */
 class AutoTestActivity : Activity() {
     private lateinit var browser: MediaBrowser
@@ -62,7 +62,7 @@ class AutoTestActivity : Activity() {
             "next" -> t.skipToNext()
             "prev" -> t.skipToPrevious()
             "select" -> t.playFromMediaId(i.getStringExtra("id") ?: "play", null)
-            "random" -> t.sendCustomAction("random", null)
+            "random", "heart" -> t.sendCustomAction(i.getStringExtra("do")!!, null)
             "browse" -> browser.subscribe(i.getStringExtra("id") ?: "queue", object : MediaBrowser.SubscriptionCallback() {
                 override fun onChildrenLoaded(p: String, c: MutableList<MediaBrowser.MediaItem>) =
                     L.d("車役: 一覧[$p] ${c.size}件 ${c.take(12).map { "${it.mediaId}=${it.description.title}/${it.description.subtitle}" }}")

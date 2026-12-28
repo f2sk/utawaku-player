@@ -49,7 +49,9 @@ class AutoService : MediaBrowserService() {
                 override fun onStop() { L.d("Auto: 停止"); if (Seq.playing) Seq.togglePause(null) }
                 override fun onSkipToNext() { L.d("Auto: 次へ"); Seq.next() }
                 override fun onSkipToPrevious() { L.d("Auto: 前へ"); Seq.prev() }
-                override fun onCustomAction(action: String, extras: Bundle?) { if (action == RANDOM) toggleRandom() }
+                override fun onCustomAction(action: String, extras: Bundle?) {
+                    when (action) { RANDOM -> toggleRandom(); HEART -> addToFavorite() }
+                }
                 override fun onSeekTo(ms: Long) { L.d("Auto: 移動 ${ms}ms"); Seq.seekWithin(ms) }
             })
             isActive = true
@@ -81,6 +83,15 @@ class AutoService : MediaBrowserService() {
     private fun toggleRandom() {
         L.d("Auto: ランダム補充 ${if (Library.randomOn) "切" else "入"}")
         if (Library.randomOn) Library.stopRandom() else Library.startRandom(Songs.all.map { it.key })
+    }
+
+    private fun favorite() = Library.playlists.firstOrNull { it.name == FAVORITE }
+
+    /** ハート: 今の曲を「お気に入り」に入れる（無ければ作る）。車ではリストを選ばせず、押し間違いで消えないよう外す操作もしない */
+    private fun addToFavorite() {
+        val s = Seq.current ?: return
+        val added = Library.add(favorite() ?: Library.create(FAVORITE), s)
+        L.d("Auto: お気に入り ${s.title} ${if (added) "追加" else "既にある"}")
     }
 
     // ---- 一覧（スマホのタブと同じ「キュー」「プレイリスト」。押した時の動きもスマホと同じ）----
@@ -206,6 +217,12 @@ class AutoService : MediaBrowserService() {
             PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
             PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_PLAY_FROM_MEDIA_ID)
         .setState(st, pos, speed)
+        .apply {
+            val inFav = Seq.current?.let { s -> favorite()?.keys?.contains(s.key) } == true
+            addCustomAction(PlaybackState.CustomAction.Builder(HEART,
+                if (inFav) "お気に入りに追加済み" else "お気に入りに追加",
+                if (inFav) R.drawable.ic_heart else R.drawable.ic_heart_outline).build())
+        }
         .addCustomAction(PlaybackState.CustomAction.Builder(RANDOM,
             if (Library.randomOn) "ランダム補充: 入" else "ランダム補充: 切",
             if (Library.randomOn) R.drawable.ic_shuffle_on else R.drawable.ic_shuffle).build())
@@ -215,6 +232,9 @@ class AutoService : MediaBrowserService() {
         /** 相手が鳴り始めてから先頭へ戻すまで（切替の途中は状態が何度か行き来するので、落ち着いてから） */
         const val RECLAIM_MS = 400L
         const val RANDOM = "random"
+        const val HEART = "heart"
+        /** ハートの追加先のプレイリスト名 */
+        const val FAVORITE = "お気に入り"
     }
 
     /**
