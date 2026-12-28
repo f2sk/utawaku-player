@@ -217,6 +217,13 @@ class AutoService : MediaBrowserService() {
         const val RANDOM = "random"
     }
 
-    /** 送る画像は横 400px まで（アプリ間で渡せる量に上限がある） */
-    private fun small(b: Bitmap) = if (b.width <= 400) b else Bitmap.createScaledBitmap(b, 400, b.height * 400 / b.width, true)
+    /**
+     * 車の画面に送る画像。Android Auto の画像枠は正方形で、16:9 のままだと枠の横幅に合わせて小さく出るので、
+     * スマホの画面と同じく中央を正方形に切り抜く。アプリ間で渡せる量に上限があるので 512px まで
+     */
+    private fun small(b: Bitmap): Bitmap {
+        val n = minOf(b.width, b.height)
+        val sq = Bitmap.createBitmap(b, (b.width - n) / 2, (b.height - n) / 2, n, n)
+        return if (n <= 512) sq else Bitmap.createScaledBitmap(sq, 512, 512, true)
+    }
 }
