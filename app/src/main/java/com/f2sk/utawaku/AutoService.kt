@@ -26,7 +26,7 @@ class AutoService : MediaBrowserService() {
     private val reclaim = Runnable {
         if (!Seq.active || !Seq.playing) return@Runnable
         // 「次の曲へ移動中」は、前の状態に関係なく順番の先頭に入る（MediaSessionStack の決まり）
-        session.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_SKIPPING_TO_NEXT, 0, 0f).build())
+        session.setPlaybackState(stateOf(PlaybackState.STATE_SKIPPING_TO_NEXT, 0, 0f))
         publish()
         // 順番だけ変えても Android Auto は読み直さない。有効/無効の切り替えで一覧の変化を知らせて、読み直させる
         session.isActive = false
@@ -44,11 +44,12 @@ class AutoService : MediaBrowserService() {
         session = MediaSession(this, "Utawaku").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() { L.d("Auto: 再生"); play() }
-                override fun onPlayFromMediaId(id: String?, extras: Bundle?) { L.d("Auto: 選択 $id"); play() }
+                override fun onPlayFromMediaId(id: String?, extras: Bundle?) { L.d("Auto: 選択 $id"); select(id ?: "") }
                 override fun onPause() { L.d("Auto: 一時停止"); if (Seq.playing) Seq.togglePause(null) }
                 override fun onStop() { L.d("Auto: 停止"); if (Seq.playing) Seq.togglePause(null) }
                 override fun onSkipToNext() { L.d("Auto: 次へ"); Seq.next() }
                 override fun onSkipToPrevious() { L.d("Auto: 前へ"); Seq.prev() }
+                override fun onCustomAction(action: String, extras: Bundle?) { if (action == RANDOM) toggleRandom() }
                 override fun onSeekTo(ms: Long) { L.d("Auto: 移動 ${ms}ms"); Seq.seekWithin(ms) }
             })
             isActive = true
@@ -76,25 +77,98 @@ class AutoService : MediaBrowserService() {
         }
     }
 
-    // ---- 一覧（試作なので1項目だけ）----
+    /** ランダム補充の入/切。スマホの「全曲」のランダムボタンと同じ（選曲範囲は全曲） */
+    private fun toggleRandom() {
+        L.d("Auto: ランダム補充 ${if (Library.randomOn) "切" else "入"}")
+        if (Library.randomOn) Library.stopRandom() else Library.startRandom(Songs.all.map { it.key })
+    }
+
+    // ---- 一覧（スマホのタブと同じ「キュー」「プレイリスト」。押した時の動きもスマホと同じ）----
+    // ID: queue / playlists / p:番号:名前（プレイリスト） / q:位置:曲key（キューの曲） / s:番号:曲key（プレイリストの曲）
+
+    /** 一覧で曲を選んだ */
+    private fun select(id: String) {
+        val a = if (Seq.canLaunchBg()) this else null
+        val f = id.split(":", limit = 3)
+        val n = f.getOrNull(1)?.toIntOrNull()
+        val key = f.getOrNull(2)
+        if (n == null || key == null) { play(); return }
+        when (f[0]) {
+            "q" -> {
+                // 表示した後に曲が進んで位置がずれていることがあるので、曲で探し直す
+                val i = Library.queue.indices.filter { Library.queue[it].key == key }.minByOrNull { kotlin.math.abs(it - n) } ?: return
+                Seq.playFromQueue(i, a)
+            }
+            "s" -> {
+                val songs = Library.playlists.getOrNull(n)?.songs ?: return
+                val i = songs.indexOfFirst { it.key == key }
+                if (i >= 0) Seq.play(songs, i, a)
+            }
+        }
+    }
+
+    private fun folder(id: String, title: String, sub: String?, icon: Int?) = MediaBrowser.MediaItem(
+        MediaDescription.Builder().setMediaId(id).setTitle(title).setSubtitle(sub)
+            .apply { if (icon != null) setIconBitmap(iconBitmap(icon)) }.build(), MediaBrowser.MediaItem.FLAG_BROWSABLE)
+
+    private fun songItem(id: String, s: Song, now: Boolean) = MediaBrowser.MediaItem(
+        MediaDescription.Builder().setMediaId(id).setTitle(s.title)
+            .setSubtitle(if (now) "▶ 再生中　${s.sub}" else s.sub).build(), MediaBrowser.MediaItem.FLAG_PLAYABLE)
+
+    private fun iconBitmap(res: Int): Bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).also { b ->
+        getDrawable(res)!!.apply { setBounds(0, 0, 96, 96) }.draw(android.graphics.Canvas(b))
+    }
+
+    /** 今までに開かれた一覧と、その時の中身の印（変わったら読み直してもらう） */
+    private val opened = mutableMapOf<String, Int>()
+
+    private fun sigOf(parent: String): Int = when (parent) {
+        "queue" -> (Library.queue.map { it.key } to Seq.playingFromQueue).hashCode()
+        "playlists" -> Library.playlists.map { it.name to it.songs.size }.hashCode()
+        else -> Library.playlists.getOrNull(parent.split(":").getOrNull(1)?.toIntOrNull() ?: -1)?.keys?.toList().hashCode()
+    }
+
+    /** キューやプレイリストが変わっていたら、その一覧だけ更新する */
+    private fun refreshLists() {
+        for ((id, old) in opened.toMap()) {
+            val now = sigOf(id)
+            if (now != old) { opened[id] = now; notifyChildrenChanged(id) }
+        }
+    }
 
     override fun onGetRoot(pkg: String, uid: Int, hints: Bundle?): BrowserRoot? {
         // 名乗った名前が本物で、Android Auto か自分自身の時だけ許す
         val real = packageManager.getPackagesForUid(uid)?.contains(pkg) == true
         val ok = real && (pkg == "com.google.android.projection.gearhead" || pkg == packageName)
         L.d("Auto: 接続 $pkg ${if (ok) "許可" else "拒否"}")
-        return if (ok) BrowserRoot("root", null) else null
+        return if (ok) BrowserRoot("root", Bundle().apply {
+            // どの一覧も、画像を並べる形ではなく行で出す
+            putBoolean("android.media.browse.CONTENT_STYLE_SUPPORTED", true)
+            putInt("android.media.browse.CONTENT_STYLE_BROWSABLE_HINT", 1)
+            putInt("android.media.browse.CONTENT_STYLE_PLAYABLE_HINT", 1)
+        }) else null
     }
 
     override fun onLoadChildren(parent: String, result: Result<MutableList<MediaBrowser.MediaItem>>) {
-        val d = MediaDescription.Builder().setMediaId("play").setTitle("再生する")
-            .setSubtitle("前の続き、またはキューの先頭から").build()
-        result.sendResult(mutableListOf(MediaBrowser.MediaItem(d, MediaBrowser.MediaItem.FLAG_PLAYABLE)))
+        val items = when {
+            parent == "root" -> listOf(folder("queue", "キュー", null, R.drawable.ic_queue_add),
+                folder("playlists", "プレイリスト", null, R.drawable.ic_heart))
+            parent == "queue" -> Library.queue.mapIndexed { i, s -> songItem("q:$i:${s.key}", s, i == 0 && Seq.playingFromQueue) }
+            parent == "playlists" -> Library.playlists.mapIndexed { i, p -> folder("p:$i:${p.name}", p.name, "${p.songs.size}曲", null) }
+            parent.startsWith("p:") -> {
+                val n = parent.split(":", limit = 3)[1].toIntOrNull() ?: -1
+                Library.playlists.getOrNull(n)?.songs?.map { songItem("s:$n:${it.key}", it, false) } ?: emptyList()
+            }
+            else -> emptyList()
+        }
+        if (parent != "root") opened[parent] = sigOf(parent)
+        result.sendResult(items.toMutableList())
     }
 
     // ---- 車の画面へ出す内容 ----
 
     private fun publish() {
+        refreshLists()
         val now = Seq.playing
         if (now && !wasPlaying) { h.removeCallbacks(reclaim); h.postDelayed(reclaim, RECLAIM_MS) }
         wasPlaying = now
@@ -108,7 +182,7 @@ class AutoService : MediaBrowserService() {
             metaSig = sig
             session.setMetadata(MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, s?.title ?: "歌枠プレイヤー")
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, s?.artist ?: "")
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, s?.sub ?: "")
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, s?.let { "${it.date} ${it.streamTitle}" } ?: "")
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, p?.second ?: -1)
                 .apply { if (bmp != null) putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, small(bmp)) }
@@ -123,17 +197,24 @@ class AutoService : MediaBrowserService() {
             Seq.playing -> PlaybackState.STATE_PLAYING
             else -> PlaybackState.STATE_PAUSED
         }
-        session.setPlaybackState(PlaybackState.Builder()
-            .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
-                PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
-                PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_PLAY_FROM_MEDIA_ID)
-            .setState(st, p?.first ?: 0, if (Seq.st == Seq.St.PLAYING && Seq.playing) 1f else 0f)
-            .build())
+        session.setPlaybackState(stateOf(st, p?.first ?: 0, if (Seq.st == Seq.St.PLAYING && Seq.playing) 1f else 0f))
     }
+
+    /** 再生状態。使える操作とランダムボタンは、どの状態でも同じものを付ける（途中で外すとボタンがちらつく） */
+    private fun stateOf(st: Int, pos: Long, speed: Float) = PlaybackState.Builder()
+        .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+            PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
+            PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_PLAY_FROM_MEDIA_ID)
+        .setState(st, pos, speed)
+        .addCustomAction(PlaybackState.CustomAction.Builder(RANDOM,
+            if (Library.randomOn) "ランダム補充: 入" else "ランダム補充: 切",
+            if (Library.randomOn) R.drawable.ic_shuffle_on else R.drawable.ic_shuffle).build())
+        .build()
 
     private companion object {
         /** 相手が鳴り始めてから先頭へ戻すまで（切替の途中は状態が何度か行き来するので、落ち着いてから） */
         const val RECLAIM_MS = 400L
+        const val RANDOM = "random"
     }
 
     /** 送る画像は横 400px まで（アプリ間で渡せる量に上限がある） */

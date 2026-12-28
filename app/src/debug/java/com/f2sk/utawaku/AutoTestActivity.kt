@@ -11,7 +11,7 @@ import android.os.Bundle
 
 /**
  * Android Auto の代わりに AutoService へつなぎ、車の画面に出る内容を log.txt に書く試験用画面（開発版のみ）。
- *   am start -n com.f2sk.utawaku.debug/com.f2sk.utawaku.AutoTestActivity --es do play|pause|next|prev|select|seek [--el ms 位置] [--el wait 送るまでのms]
+ *   am start -n com.f2sk.utawaku.debug/com.f2sk.utawaku.AutoTestActivity --es do play|pause|next|prev|select|seek|random|browse [--es id 一覧や曲のID] [--el ms 位置] [--el wait 送るまでのms]
  */
 class AutoTestActivity : Activity() {
     private lateinit var browser: MediaBrowser
@@ -28,7 +28,7 @@ class AutoTestActivity : Activity() {
         L.d("車役: 曲=${m?.getString(MediaMetadata.METADATA_KEY_TITLE)} / ${m?.getString(MediaMetadata.METADATA_KEY_ARTIST)}" +
             " 長さ=${m?.getLong(MediaMetadata.METADATA_KEY_DURATION)} 画像=${b?.let { "${it.width}x${it.height}" }}")
     }
-    private fun state(s: PlaybackState?) = L.d("車役: 状態=${s?.state} 位置=${s?.position}")
+    private fun state(s: PlaybackState?) = L.d("車役: 状態=${s?.state} 位置=${s?.position} 追加ボタン=${s?.customActions?.map { it.name }}")
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -61,7 +61,12 @@ class AutoTestActivity : Activity() {
             "pause" -> t.pause()
             "next" -> t.skipToNext()
             "prev" -> t.skipToPrevious()
-            "select" -> t.playFromMediaId("play", null)
+            "select" -> t.playFromMediaId(i.getStringExtra("id") ?: "play", null)
+            "random" -> t.sendCustomAction("random", null)
+            "browse" -> browser.subscribe(i.getStringExtra("id") ?: "queue", object : MediaBrowser.SubscriptionCallback() {
+                override fun onChildrenLoaded(p: String, c: MutableList<MediaBrowser.MediaItem>) =
+                    L.d("車役: 一覧[$p] ${c.size}件 ${c.take(12).map { "${it.mediaId}=${it.description.title}/${it.description.subtitle}" }}")
+            })
             "seek" -> t.seekTo(i.getLongExtra("ms", 0))
         }
     }
