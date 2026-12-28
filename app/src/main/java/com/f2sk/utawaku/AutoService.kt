@@ -18,6 +18,21 @@ class AutoService : MediaBrowserService() {
     private var metaSig: String? = null
     private val update: () -> Unit = { publish() }
 
+    // ---- 車の画面を YouTube Music に取られないようにする ----
+    // Android Auto は「最後に再生を始めたアプリ」を前に出す。音を出すのは YouTube Music / YouTube なので、
+    // 曲が始まるたびに順番の先頭を取られる。相手が鳴り始めたら、こちらを先頭へ戻す
+    private val h = android.os.Handler(android.os.Looper.getMainLooper())
+    private var wasPlaying = false
+    private val reclaim = Runnable {
+        if (!Seq.active || !Seq.playing) return@Runnable
+        // 「次の曲へ移動中」は、前の状態に関係なく順番の先頭に入る（MediaSessionStack の決まり）
+        session.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_SKIPPING_TO_NEXT, 0, 0f).build())
+        publish()
+        // 順番だけ変えても Android Auto は読み直さない。有効/無効の切り替えで一覧の変化を知らせて、読み直させる
+        session.isActive = false
+        session.isActive = true
+    }
+
     override fun onCreate() {
         super.onCreate()
         L.init(this)
@@ -46,6 +61,7 @@ class AutoService : MediaBrowserService() {
     override fun onDestroy() {
         L.d("Auto: サービス終了")
         Seq.unlisten(update)
+        h.removeCallbacks(reclaim)
         session.release()
         super.onDestroy()
     }
@@ -79,6 +95,9 @@ class AutoService : MediaBrowserService() {
     // ---- 車の画面へ出す内容 ----
 
     private fun publish() {
+        val now = Seq.playing
+        if (now && !wasPlaying) { h.removeCallbacks(reclaim); h.postDelayed(reclaim, RECLAIM_MS) }
+        wasPlaying = now
         val s = Seq.current
         val p = Seq.progress()
         val url = s?.let { Art.urlFor(it) }
@@ -98,7 +117,9 @@ class AutoService : MediaBrowserService() {
         }
         val st = when {
             !Seq.active -> if (s == null) PlaybackState.STATE_NONE else PlaybackState.STATE_PAUSED
-            Seq.st != Seq.St.PLAYING -> PlaybackState.STATE_BUFFERING   // 配信の切替・頭出しの途中
+            // 配信の切替・頭出しの途中も「再生中」と伝える（位置は 0 で止めておく）。一瞬でも再生中でなくなると、
+            // Android Auto は「再生中のアプリは YouTube Music だけ」と見て、車の画面をそちらへ切り替えてしまう
+            Seq.st != Seq.St.PLAYING -> PlaybackState.STATE_PLAYING
             Seq.playing -> PlaybackState.STATE_PLAYING
             else -> PlaybackState.STATE_PAUSED
         }
@@ -106,8 +127,13 @@ class AutoService : MediaBrowserService() {
             .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
                 PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
                 PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_PLAY_FROM_MEDIA_ID)
-            .setState(st, p?.first ?: 0, if (st == PlaybackState.STATE_PLAYING) 1f else 0f)
+            .setState(st, p?.first ?: 0, if (Seq.st == Seq.St.PLAYING && Seq.playing) 1f else 0f)
             .build())
+    }
+
+    private companion object {
+        /** 相手が鳴り始めてから先頭へ戻すまで（切替の途中は状態が何度か行き来するので、落ち着いてから） */
+        const val RECLAIM_MS = 400L
     }
 
     /** 送る画像は横 400px まで（アプリ間で渡せる量に上限がある） */
