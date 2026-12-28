@@ -20,6 +20,18 @@
         android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
+        <!-- Android Auto にメディアアプリとして認識させる -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <service
+            android:name=".AutoService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
         <!-- 画面オフ中の YTM 切替で一時権限を得るための透明な画面（Seq.kt 参照） -->
         <activity
             android:name=".WakeActivity"
