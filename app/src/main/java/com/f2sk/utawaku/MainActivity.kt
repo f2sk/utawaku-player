@@ -506,6 +506,15 @@ class MainActivity : Activity() {
     private fun onRowLongClick(pos: Int): Boolean {
         if (mode != Mode.PLAYLISTS || pos == 0) return false
         val p = Library.playlists[pos - 1]
+        if (Library.isFavorite(p)) {   // 最初からあるリスト。名前の変更・削除はできない
+            dialog().setTitle(p.name).setItems(arrayOf("空にする")) { _, _ ->
+                if (p.keys.isEmpty()) toast("「${p.name}」は空です")
+                else dialog().setMessage("「${p.name}」の${p.keys.size}曲をすべて外しますか？")
+                    .setPositiveButton("空にする") { _, _ -> Library.clear(p) }
+                    .setNegativeButton("やめる", null).show()
+            }.show()
+            return true
+        }
         dialog().setTitle(p.name).setItems(arrayOf("名前を変更", "削除")) { _, w ->
             if (w == 0) askName("名前を変更", p.name) { Library.rename(p, it) }
             else dialog().setMessage("「${p.name}」を削除しますか？（${p.keys.size}曲）")
@@ -656,7 +665,9 @@ class MainActivity : Activity() {
         val e = EditText(this).apply { setText(init); isSingleLine = true; setSelection(init.length) }
         val box = LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(e, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
         dialog().setTitle(title).setView(box)
-            .setPositiveButton("OK") { _, _ -> e.text.toString().trim().takeIf { it.isNotEmpty() }?.let(ok) }
+            .setPositiveButton("OK") { _, _ -> e.text.toString().trim().takeIf { it.isNotEmpty() }?.let {
+                if (it == Library.FAVORITE) toast("「$it」は最初からあります。別の名前にしてください") else ok(it)
+            } }
             .setNegativeButton("やめる", null).show()
     }
 
@@ -873,7 +884,7 @@ class MainActivity : Activity() {
             val sub = box.getChildAt(1) as TextView
             if (p == 0) {
                 t.text = "＋ 新しいプレイリスト"; t.setTextColor(accent)
-                sub.text = if (Library.playlists.isEmpty()) "全曲の行のボタンからも作れます" else "長押しで名前変更・削除"
+                sub.text = if (Library.playlists.size == 1) "全曲の行のボタンからも作れます" else "長押しで名前変更・削除"
             } else {
                 val pl = Library.playlists[p - 1]
                 t.text = pl.name; t.setTextColor(fg)

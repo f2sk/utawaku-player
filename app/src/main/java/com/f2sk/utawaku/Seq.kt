@@ -406,7 +406,12 @@ object Seq {
             current?.let { start(it, fromQueue, activity) }
             return
         }
-        val c = mc ?: return
+        val c = mc ?: run {
+            // 一時停止している間に相手のアプリが終了した → 起動し直して、今の曲の頭から
+            L.d("相手のアプリが終了していたので起動し直す")
+            current?.let { start(it, fromQueue, activity ?: ctx?.takeIf { canLaunchBg() }) }
+            return
+        }
         if (isPlaying()) c.transportControls.pause() else c.transportControls.play()
     }
 

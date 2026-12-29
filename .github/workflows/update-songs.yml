@@ -1,7 +1,7 @@
 # 曲データの更新。Holodex から data/streams.txt の配信の歌区間を取り直して songs.json を作り、
 # 中身が変わっていればコミットする（アプリはこのファイルを取りに来る）。あわせて新しい歌枠の候補を Issue で知らせる。
 #
-# 起動: 外部の定時実行サービス（cron-job.org 等）から1日1回 workflow_dispatch を呼ぶ（Actions の schedule は使わない）。
+# 起動: 外部の定時実行サービス（cron-job.org 等）から1日2回（0時と12時）workflow_dispatch を呼ぶ（Actions の schedule は使わない）。
 #   POST https://api.github.com/repos/<owner>/<repo>/actions/workflows/update-songs.yml/dispatches
 #   ヘッダ Authorization: Bearer <Actions の実行だけを許したトークン>、本文 {"ref":"main"}
 # 必要な Secret: HOLODEX_API_KEY（Holodex の Account Settings で発行したキー）
